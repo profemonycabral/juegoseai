@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aventura EAI: El dilema de NubeSur DataCenter</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES Y ESTILOS BASE (Sin dependencias ni imágenes externas)
+       ========================================================================== */
+    :root {
+      --bg-page: #0b1320;
+      --bg-gradient: radial-gradient(circle at top left, #102a43 0%, #0b1320 55%, #071917 100%);
+      --surface-card: #132033;
+      --surface-elevated: #1b2c44;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+
+      /* Colores de indicadores */
+      --agua-color: #38bdf8;
+      --economia-color: #fbbf24;
+      --comunidad-color: #34d399;
+
+      /* Estados */
+      --positive: #10b981;
+      --negative: #ef4444;
+      --neutral: #94a3b8;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-main: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding-bottom: 3rem;
+    }
+
+    /* ==========================================================================
+       BARRA SUPERIOR FIJA CON LOS 3 INDICADORES DE ESTADO
+       ========================================================================== */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 19, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .hud-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .law-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .stage-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-elevated);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .meters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .meter-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 0.8rem;
+      position: relative;
+    }
+
+    .meter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+
+    .meter-label {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .meter-right {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .meter-delta {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.08rem 0.4rem;
+      border-radius: 6px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: all 0.3s ease;
+    }
+
+    .meter-delta.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .meter-delta.up {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+
+    .meter-delta.down {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+
+    .meter-delta.same {
+      background: rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #09101c;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    }
+
+    .progress-fill.is-critical {
+      background-color: #ef4444 !important;
+    }
+
+    /* ==========================================================================
+       CONTENEDOR PRINCIPAL DE ESCENAS
+       ========================================================================== */
+    .main-wrapper {
+      max-width: 840px;
+      margin: 1.5rem auto 0;
+      padding: 0 1rem;
+    }
+
+    .story-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-main);
+      animation: fadeSlideUp 0.4s ease forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Pantalla de Bienvenida */
+    .hero-emoji {
+      font-size: 3.4rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 86px;
+      height: 86px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(16, 185, 129, 0.18));
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3.2vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+      color: #ffffff;
+    }
+
+    .intro-text {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .role-box {
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid #38bdf8;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .role-box h2 {
+      font-size: 0.95rem;
+      color: #38bdf8;
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .role-box p {
+      font-size: 0.94rem;
+      color: #e2e8f0;
+    }
+
+    /* Escena de Decisión */
+    .scene-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .scene-icon {
+      font-size: 2.35rem;
+      background: var(--surface-elevated);
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .scene-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .scene-title {
+      font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .scene-narrative {
+      font-size: 1rem;
+      color: #e2e8f0;
+      margin-bottom: 1.35rem;
+      line-height: 1.65;
+    }
+
+    .options-prompt {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      margin-bottom: 0.75rem;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-elevated);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      color: #f8fafc;
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      transition: all 0.18s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: #233856;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    .choice-btn.is-chosen {
+      opacity: 1 !important;
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .choice-letter {
+      background: #0f172a;
+      color: #38bdf8;
+      font-weight: 800;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .choice-btn.is-chosen .choice-letter {
+      background: #10b981;
+      color: #064e3b;
+      border-color: #10b981;
+    }
+
+    .choice-text strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+      color: #ffffff;
+    }
+
+    .choice-text span {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    /* Caja de Consecuencia Inmediata (Feedback Formativo) */
+    .consequence-box {
+      margin-top: 1.35rem;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-left: 5px solid #38bdf8;
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      animation: fadeSlideUp 0.35s ease;
+    }
+
+    .consequence-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 0.45rem;
+    }
+
+    .consequence-text {
+      font-size: 0.95rem;
+      color: #f1f5f9;
+      margin-bottom: 0.8rem;
+    }
+
+    .impact-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .impact-pill {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .impact-pill.pos {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .impact-pill.neg {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    /* Botones Primarios */
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.4rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #273e5e;
+    }
+
+    /* ==========================================================================
+       PANTALLA FINAL REFLEXIVA
+       ========================================================================== */
+    .ending-banner {
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      margin-bottom: 1.35rem;
+      border: 2px solid;
+    }
+
+    .ending-banner.ending-good {
+      background: rgba(6, 78, 59, 0.45);
+      border-color: #34d399;
+    }
+
+    .ending-banner.ending-mixed {
+      background: rgba(120, 53, 15, 0.42);
+      border-color: #fbbf24;
+    }
+
+    .ending-banner.ending-bad {
+      background: rgba(127, 29, 29, 0.45);
+      border-color: #f87171;
+    }
+
+    .ending-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      margin-bottom: 0.5rem;
+    }
+
+    .ending-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      color: #ffffff;
+    }
+
+    .ending-summary {
+      font-size: 0.98rem;
+      color: #f1f5f9;
+    }
+
+    .eai-debate-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .eai-debate-box h3 {
+      font-size: 1.05rem;
+      color: #34d399;
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .eai-axes-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .eai-chip {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .debate-list {
+      padding-left: 1.25rem;
+      color: #e2e8f0;
+      font-size: 0.94rem;
+    }
+
+    .debate-list li {
+      margin-bottom: 0.55rem;
+    }
+
+    .final-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE PARA CELULARES Y NETBOOKS ESCOLARES
+       ========================================================================== */
+    @media (max-width: 680px) {
+      .meters-grid {
+        grid-template-columns: 1fr;
+        gap: 0.45rem;
+      }
+
+      .meter-box {
+        padding: 0.45rem 0.7rem;
+      }
+
+      .story-card {
+        padding: 1.25rem;
+      }
+
+      .scene-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR FIJA CON LOS 3 INDICADORES DE ESTADO -->
+  <header class="hud-header" aria-label="Indicadores socioambientales">
+    <div class="hud-container">
+      <div class="hud-top-row">
+        <span class="law-tag">🌱 Ley de Educación Ambiental Integral N.° 27.621</span>
+        <span class="stage-pill" id="stage-indicator">Introducción</span>
+      </div>
+
+      <div class="meters-grid">
+        <!-- Indicador 1: Agua -->
+        <div class="meter-box">
+          <div class="meter-header">
+            <span class="meter-label">💧 Agua</span>
+            <div class="meter-right">
+              <span class="meter-delta" id="delta-agua">0%</span>
+              <span id="val-agua" style="color: var(--agua-color);">50%</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="bar-agua" style="width: 50%; background-color: var(--agua-color);"></div>
+          </div>
+        </div>
+
+        <!-- Indicador 2: Economía -->
+        <div class="meter-box">
+          <div class="meter-header">
+            <span class="meter-label">💰 Economía</span>
+            <div class="meter-right">
+              <span class="meter-delta" id="delta-economia">0%</span>
+              <span id="val-economia" style="color: var(--economia-color);">40%</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="bar-economia" style="width: 40%; background-color: var(--economia-color);"></div>
+          </div>
+        </div>
+
+        <!-- Indicador 3: Comunidad -->
+        <div class="meter-box">
+          <div class="meter-header">
+            <span class="meter-label">🤝 Comunidad</span>
+            <div class="meter-right">
+              <span class="meter-delta" id="delta-comunidad">0%</span>
+              <span id="val-comunidad" style="color: var(--comunidad-color);">55%</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="bar-comunidad" style="width: 55%; background-color: var(--comunidad-color);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="main-wrapper">
+
+    <!-- PANTALLA 0: INTRODUCCIÓN -->
+    <section id="screen-intro" class="story-card">
+      <div class="hero-emoji" aria-hidden="true">🖥️💧</div>
+      <h1>El dilema de NubeSur DataCenter</h1>
+      <p class="intro-text">
+        Tu localidad atraviesa una sequía prolongada desde hace tres años, pero cuenta con buena conectividad y terrenos fiscales disponibles. Esta mañana, la multinacional tecnológica <strong>NubeSur</strong> anunció su intención de construir aquí un megacentro de datos para entrenar modelos de Inteligencia Artificial.
+      </p>
+
+      <div class="role-box">
+        <h2>🧭 Tu rol en esta historia</h2>
+        <p>
+          Sos representante juvenil en el <strong>Consejo Socioambiental Local</strong>. Deberás tomar <strong>5 decisiones clave</strong> frente al proyecto. Cada elección modificará el equilibrio entre el <strong>Agua</strong> (bien común y ecosistema), la <strong>Economía</strong> (inversión y empleo) y la <strong>Comunidad</strong> (derechos y participación ciudadana).
+        </p>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="startStory()">
+        <span>🚀</span>
+        <span>Comenzar primera instancia</span>
+      </button>
+    </section>
+
+    <!-- PANTALLA DE DECISIONES (ETAPAS 1 A 5) -->
+    <section id="screen-decision" class="story-card hidden">
+      <div class="scene-header">
+        <div class="scene-icon" id="scene-icon">📋</div>
+        <div>
+          <span class="scene-kicker" id="scene-kicker">Decisión 1 de 5</span>
+          <h2 class="scene-title" id="scene-title">Título de la etapa</h2>
+        </div>
+      </div>
+
+      <p class="scene-narrative" id="scene-narrative">
+        Descripción de la situación...
+      </p>
+
+      <div class="options-prompt">Elegí una postura para el Consejo Socioambiental:</div>
+
+      <div class="choices-list" id="choices-container">
+        <!-- Botones generados dinámicamente -->
+      </div>
+
+      <!-- Retroalimentación formativa inmediata tras elegir -->
+      <div id="consequence-box" class="consequence-box hidden" role="status" aria-live="polite">
+        <div class="consequence-header">
+          <span>📌</span>
+          <span>Consecuencia inmediata en el territorio</span>
+        </div>
+        <p class="consequence-text" id="consequence-text"></p>
+        <div class="impact-pills" id="impact-pills"></div>
+        <button type="button" class="btn-primary" id="btn-next-stage" onclick="nextStage()">
+          <span>Continuar</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANTALLA FINAL REFLEXIVA -->
+    <section id="screen-ending" class="story-card hidden">
+      <div id="ending-banner" class="ending-banner ending-good">
+        <span class="ending-badge" id="ending-badge">Desenlace</span>
+        <h2 class="ending-title" id="ending-title">Título del desenlace</h2>
+        <p class="ending-summary" id="ending-summary">Resumen narrativo según tus decisiones...</p>
+      </div>
+
+      <div class="eai-debate-box">
+        <h3>📚 Para debatir en el aula · Ley de Educación Ambiental Integral (27.621)</h3>
+        <div class="eai-axes-tags">
+          <span class="eai-chip">💧 Derecho humano al agua</span>
+          <span class="eai-chip">🌐 Reconocer la complejidad del ambiente</span>
+          <span class="eai-chip">⚖️ Ejercer nuestros derechos</span>
+        </div>
+        <ul class="debate-list">
+          <li>
+            <strong>¿La nube es inmaterial?</strong> ¿Qué aprendimos sobre la relación entre Inteligencia Artificial, consumo energético y disponibilidad de agua dulce en nuestros territorios?
+          </li>
+          <li>
+            <strong>Prioridades territoriales:</strong> Frente a una emergencia hídrica, ¿cómo deberían decidirse los usos prioritarios del agua entre grandes corporaciones, agricultores familiares y vecinos?
+          </li>
+          <li>
+            <strong>Justicia socioambiental y laboral:</strong> ¿Alcanza con que una empresa genere empleo si precariza a sus trabajadores o traslada los costos ambientales a la comunidad?
+          </li>
+        </ul>
+      </div>
+
+      <div class="final-actions">
+        <button type="button" class="btn-primary" onclick="resetStory()">
+          <span>🔄</span>
+          <span>Volver a jugar y probar otro camino</span>
+        </button>
+        <span style="font-size: 0.85rem; color: var(--text-soft);">
+          Material interactivo EAI · Nivel Secundario
+        </span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       DATOS DE LAS 5 DECISIONES DEL RELATO INTERACTIVO
+       ========================================================================== */
+    const STAGES = [
+      {
+        icon: "📋",
+        kicker: "Decisión 1 de 5 · Evaluación inicial",
+        title: "El anuncio de inversión y el Estudio de Impacto Ambiental",
+        narrative:
+          "Los directivos de NubeSur solicitan una habilitación exprés en 30 días, argumentando que si hay demoras llevarán la inversión a otro país. Sin embargo, organizaciones vecinales y docentes advierten que el informe presentado por la propia empresa no detalla cuánto agua consumirá el complejo durante el verano.",
+        choices: [
+          {
+            letter: "A",
+            title: "Aprobar la habilitación rápida para asegurar la inversión",
+            desc: "Priorizar la llegada inmediata de capitales y confiar en la declaración jurada de la empresa.",
+            effects: { agua: -15, economia: +20, comunidad: -20 },
+            consequence:
+              "La obra comienza en tiempo récord y llegan los primeros contratos de construcción. Sin embargo, las asambleas vecinales denuncian falta de transparencia y desconocimiento sobre el impacto real en las napas subterráneas."
+          },
+          {
+            letter: "B",
+            title: "Exigir una Evaluación de Impacto Hídrico independiente y audiencia pública",
+            desc: "Frenar los plazos administrativos hasta contar con estudios de universidades públicas y consulta ciudadana.",
+            effects: { agua: +10, economia: -5, comunidad: +20 },
+            consequence:
+              "El inicio de obras se demora tres meses y la empresa manifiesta malestar, pero un equipo interdisciplinario universitario logra medir la capacidad real del acuífero y los vecinos participan activamente del debate."
+          },
+          {
+            letter: "C",
+            title: "Autorizar solo las obras civiles iniciales mientras se audita el agua",
+            desc: "Buscar un punto intermedio permitiendo preparar el terreno bajo condición de revisar el consumo hídrico.",
+            effects: { agua: -5, economia: +10, comunidad: +5 },
+            consequence:
+              "Se activan algunos empleos locales en la construcción mientras avanza la auditoría técnica, aunque los productores rurales advierten que una vez levantado el edificio será difícil rechazar su funcionamiento."
+          }
+        ]
+      },
+      {
+        icon: "❄️",
+        kicker: "Decisión 2 de 5 · Infraestructura y tecnología",
+        title: "Sistema de refrigeración de los servidores",
+        narrative:
+          "Los procesadores de Inteligencia Artificial generan calor extremo las 24 horas. NubeSur presenta tres alternativas técnicas para enfriar sus salas de servidores, con distintos costos económicos y demandas de agua.",
+        choices: [
+          {
+            letter: "A",
+            title: "Permitir refrigeración evaporativa conectada a la red de agua potable",
+            desc: "Es la opción más económica y rápida para la empresa, pero evapora millones de litros diarios.",
+            effects: { agua: -25, economia: +15, comunidad: -15 },
+            consequence:
+              "La empresa celebra el ahorro operativo y amplía su capacidad de cómputo, pero la planta potabilizadora municipal comienza a operar al límite y los barrios altos sufren baja presión."
+          },
+          {
+            letter: "B",
+            title: "Exigir circuito cerrado de enfriamiento y reutilización de aguas grises tratadas",
+            desc: "Obliga a la empresa a financiar una planta de tratamiento urbano para no tocar el agua potable.",
+            effects: { agua: +10, economia: +5, comunidad: +15 },
+            consequence:
+              "Aunque reduce su margen de ganancia inicial, NubeSur financia mejoras en el tratamiento de efluentes locales y evita extraer agua limpia destinada al consumo humano."
+          },
+          {
+            letter: "C",
+            title: "Limitar la escala del centro de datos a la capacidad hídrica excedente",
+            desc: "Reducir el tamaño del proyecto a un módulo mediano acorde al clima semiárido de la región.",
+            effects: { agua: +15, economia: -10, comunidad: +10 },
+            consequence:
+              "El proyecto se redimensiona con bajo impacto hídrico. Se reduce la cantidad de inversiones proyectadas, pero se preserva el equilibrio de la cuenca."
+          }
+        ]
+      },
+      {
+        icon: "☀️",
+        kicker: "Decisión 3 de 5 · Conflicto territorial",
+        title: "Ola de calor y emergencia hídrica en enero",
+        narrative:
+          "Llega el verano con temperaturas récord de 41 °C. El caudal del río baja un 45% y los servidores demandan el doble de refrigeración justo cuando las huertas familiares y los barrios necesitan más agua.",
+        choices: [
+          {
+            letter: "A",
+            title: "Garantizar el suministro continuo al centro de datos",
+            desc: "Evitar multas por incumplimiento de contratos internacionales de nube, aplicando cortes rotativos en los barrios.",
+            effects: { agua: -20, economia: +10, comunidad: -25 },
+            consequence:
+              "Los servidores nunca se detienen, pero estalla un fuerte conflicto social: escuelas, centros de salud y pequeños productores sufren cortes de agua durante la ola de calor."
+          },
+          {
+            letter: "B",
+            title: "Priorizar el derecho humano al agua y la soberanía alimentaria local",
+            desc: "Establecer por ordenanza que el consumo humano y la agricultura familiar tienen prioridad absoluta sobre usos industriales.",
+            effects: { agua: +15, economia: -10, comunidad: +20 },
+            consequence:
+              "La empresa debe reducir temporalmente su capacidad de procesamiento y pagar compensaciones tarifarias, mientras las familias y huertas locales mantienen el acceso garantizado al agua."
+          },
+          {
+            letter: "C",
+            title: "Aplicar un esquema de reducción proporcional compartida",
+            desc: "Exigir a la empresa recortar un 30% su consumo en horas pico junto con campañas de ahorro ciudadano.",
+            effects: { agua: +5, economia: 0, comunidad: +5 },
+            consequence:
+              "La medida atenúa la crisis sin paralizar la actividad económica, aunque vecinos cuestionan que se equipare el consumo esencial de un hogar con el de una corporación."
+          }
+        ]
+      },
+      {
+        icon: "⚡",
+        kicker: "Decisión 4 de 5 · Energía y trabajo digno",
+        title: "Matriz eléctrica y condiciones laborales",
+        narrative:
+          "Además de agua, NubeSur consume tanta electricidad como 35.000 hogares. Al mismo tiempo, sindicatos locales alertan que la empresa planea contratar personal de mantenimiento y seguridad mediante plataformas tercerizadas sin convenio.",
+        choices: [
+          {
+            letter: "A",
+            title: "Conectar a la red eléctrica tradicional y flexibilizar contrataciones",
+            desc: "Subsidiar la tarifa eléctrica para atraer más empresas y permitir contratos por aplicación sin estabilidad.",
+            effects: { agua: -5, economia: +15, comunidad: -20 },
+            consequence:
+              "Aumenta la quema de combustibles fósiles en la central térmica regional y se consolidan empleos precarios de alta rotación, reproduciendo la cultura del descarte laboral."
+          },
+          {
+            letter: "B",
+            title: "Exigir generación solar propia y empleo registrado con capacitación técnica",
+            desc: "Condicionar la operación a parques solares locales y convenios colectivos con formación para jóvenes de la zona.",
+            effects: { agua: +5, economia: +10, comunidad: +20 },
+            consequence:
+              "Se impulsa una transición energética justa con paneles solares locales y se crean puestos técnicos de calidad articulados con las escuelas técnicas del municipio."
+          },
+          {
+            letter: "C",
+            title: "Exigir solo energía renovable pero dejar libertad en la contratación laboral",
+            desc: "Atender la huella de carbono sin intervenir en el esquema de tercerización de plataformas.",
+            effects: { agua: +5, economia: +10, comunidad: -10 },
+            consequence:
+              "Mejora el perfil energético del proyecto, pero persiste una fuerte desigualdad social entre los ingenieros remotos bien pagos y los trabajadores locales precarizados."
+          }
+        ]
+      },
+      {
+        icon: "♻️",
+        kicker: "Decisión 5 de 5 · Gobernanza y residuos electrónicos",
+        title: "Monitoreo ambiental y destino de los equipos obsoletos",
+        narrative:
+          "Los servidores de Inteligencia Artificial se renuevan cada 3 años por obsolescencia tecnológica, generando toneladas de residuos electrónicos (RAEE). Además, la comunidad reclama saber cuánta agua y energía consume realmente la planta cada día.",
+        choices: [
+          {
+            letter: "A",
+            title: "Dejar el control ambiental y el descarte tecnológico en manos privadas",
+            desc: "Confiar en los reportes anuales voluntarios de responsabilidad social de la compañía.",
+            effects: { agua: -10, economia: +5, comunidad: -15 },
+            consequence:
+              "Los datos reales de consumo quedan bajo secreto comercial y cientos de placas y baterías terminan acumuladas en depósitos sin trazabilidad ambiental."
+          },
+          {
+            letter: "B",
+            title: "Crear un Observatorio Ciudadano en tiempo real y un plan de economía circular",
+            desc: "Publicar medidores abiertos de agua/energía y financiar una cooperativa local de reparación y reciclaje de RAEE.",
+            effects: { agua: +10, economia: +10, comunidad: +20 },
+            consequence:
+              "La ciudadanía accede a datos públicos transparentes y se fortalece una cooperativa local que recupera componentes electrónicos y dona equipos reacondicionados a escuelas."
+          },
+          {
+            letter: "C",
+            title: "Cobrar una tasa ambiental municipal sin participación vecinal",
+            desc: "Recaudar fondos compensatorios para el municipio pero mantener los datos técnicos reservados.",
+            effects: { agua: 0, economia: +10, comunidad: -5 },
+            consequence:
+              "El municipio mejora su recaudación para obras generales, aunque la falta de acceso público a la información mantiene viva la desconfianza comunitaria."
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       ESTADO DE LA PARTIDA
+       ========================================================================== */
+    const INITIAL_STATS = { agua: 50, economia: 40, comunidad: 55 };
+    let stats = { ...INITIAL_STATS };
+    let currentStageIndex = 0;
+    let choiceMadeInStage = false;
+
+    // Referencias DOM
+    const screenIntro = document.getElementById("screen-intro");
+    const screenDecision = document.getElementById("screen-decision");
+    const screenEnding = document.getElementById("screen-ending");
+    const stageIndicator = document.getElementById("stage-indicator");
+
+    const sceneIcon = document.getElementById("scene-icon");
+    const sceneKicker = document.getElementById("scene-kicker");
+    const sceneTitle = document.getElementById("scene-title");
+    const sceneNarrative = document.getElementById("scene-narrative");
+    const choicesContainer = document.getElementById("choices-container");
+
+    const consequenceBox = document.getElementById("consequence-box");
+    const consequenceText = document.getElementById("consequence-text");
+    const impactPills = document.getElementById("impact-pills");
+    const btnNextStage = document.getElementById("btn-next-stage");
+
+    /* ==========================================================================
+       ACTUALIZACIÓN DE BARRAS DE ESTADO
+       ========================================================================== */
+    function clamp(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    function updateMeters(deltas = null) {
+      const keys = ["agua", "economia", "comunidad"];
+
+      keys.forEach((key) => {
+        const value = stats[key];
+        const valEl = document.getElementById(`val-${key}`);
+        const barEl = document.getElementById(`bar-${key}`);
+        const deltaEl = document.getElementById(`delta-${key}`);
+
+        valEl.textContent = `${value}%`;
+        barEl.style.width = `${value}%`;
+
+        // Alerta visual si un indicador cae por debajo del 25%
+        if (value <= 25) {
+          barEl.classList.add("is-critical");
+          valEl.style.color = "#f87171";
+        } else {
+          barEl.classList.remove("is-critical");
+          valEl.style.color = `var(--${key}-color)`;
+        }
+
+        // Mostrar etiqueta de cambio (+ / -)
+        deltaEl.classList.remove("show", "up", "down", "same");
+        if (deltas && typeof deltas[key] === "number") {
+          const d = deltas[key];
+          if (d > 0) {
+            deltaEl.textContent = `+${d}%`;
+            deltaEl.classList.add("up", "show");
+          } else if (d < 0) {
+            deltaEl.textContent = `${d}%`;
+            deltaEl.classList.add("down", "show");
+          } else {
+            deltaEl.textContent = "0%";
+            deltaEl.classList.add("same", "show");
+          }
+        }
+      });
+    }
+
+    /* ==========================================================================
+       FLUJO NARRATIVO
+       ========================================================================== */
+    function startStory() {
+      stats = { ...INITIAL_STATS };
+      currentStageIndex = 0;
+      updateMeters();
+
+      screenIntro.classList.add("hidden");
+      screenEnding.classList.add("hidden");
+      screenDecision.classList.remove("hidden");
+
+      renderStage();
+    }
+
+    function resetStory() {
+      stats = { ...INITIAL_STATS };
+      currentStageIndex = 0;
+      updateMeters();
+
+      screenDecision.classList.add("hidden");
+      screenEnding.classList.add("hidden");
+      screenIntro.classList.remove("hidden");
+      stageIndicator.textContent = "Introducción";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderStage() {
+      choiceMadeInStage = false;
+      const stage = STAGES[currentStageIndex];
+
+      // Reiniciar animación de tarjeta
+      screenDecision.style.animation = "none";
+      void screenDecision.offsetWidth;
+      screenDecision.style.animation = "fadeSlideUp 0.4s ease forwards";
+
+      stageIndicator.textContent = `Decisión ${currentStageIndex + 1} de ${STAGES.length}`;
+      sceneIcon.textContent = stage.icon;
+      sceneKicker.textContent = stage.kicker;
+      sceneTitle.textContent = stage.title;
+      sceneNarrative.textContent = stage.narrative;
+
+      consequenceBox.classList.add("hidden");
+      choicesContainer.innerHTML = "";
+
+      stage.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.onclick = () => selectChoice(idx, btn);
+
+        btn.innerHTML = `
+          <span class="choice-letter">${choice.letter}</span>
+          <div class="choice-text">
+            <strong>${choice.title}</strong>
+            <span>${choice.desc}</span>
+          </div>
+        `;
+
+        choicesContainer.appendChild(btn);
+      });
+    }
+
+    function selectChoice(choiceIdx, clickedBtn) {
+      if (choiceMadeInStage) return;
+      choiceMadeInStage = true;
+
+      const stage = STAGES[currentStageIndex];
+      const chosen = stage.choices[choiceIdx];
+
+      // Marcar visualmente la opción elegida y deshabilitar el resto
+      const allBtns = choicesContainer.querySelectorAll(".choice-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+      clickedBtn.classList.add("is-chosen");
+
+      // Aplicar efectos en los 3 indicadores
+      stats.agua = clamp(stats.agua + chosen.effects.agua);
+      stats.economia = clamp(stats.economia + chosen.effects.economia);
+      stats.comunidad = clamp(stats.comunidad + chosen.effects.comunidad);
+      updateMeters(chosen.effects);
+
+      // Mostrar consecuencia formativa inmediata
+      consequenceText.textContent = chosen.consequence;
+      impactPills.innerHTML = "";
+
+      const labels = [
+        { key: "agua", name: "💧 Agua" },
+        { key: "economia", name: "💰 Economía" },
+        { key: "comunidad", name: "🤝 Comunidad" }
+      ];
+
+      labels.forEach(({ key, name }) => {
+        const val = chosen.effects[key];
+        const pill = document.createElement("span");
+        pill.className = "impact-pill " + (val > 0 ? "pos" : val < 0 ? "neg" : "");
+        const sign = val > 0 ? "+" : "";
+        pill.textContent = `${name}: ${sign}${val}%`;
+        impactPills.appendChild(pill);
+      });
+
+      btnNextStage.innerHTML =
+        currentStageIndex === STAGES.length - 1
+          ? `<span>Ver desenlace y reflexión final</span><span>🏁</span>`
+          : `<span>Avanzar a la decisión ${currentStageIndex + 2}</span><span>➡️</span>`;
+
+      consequenceBox.classList.remove("hidden");
+    }
+
+    function nextStage() {
+      currentStageIndex++;
+      if (currentStageIndex < STAGES.length) {
+        renderStage();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showEnding();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    /* ==========================================================================
+       CÁLCULO DEL DESENLACE REFLEXIVO SEGÚN EL EQUILIBRIO DE BARRAS
+       ========================================================================== */
+    function showEnding() {
+      screenDecision.classList.add("hidden");
+      screenEnding.classList.remove("hidden");
+      stageIndicator.textContent = "Final Reflexivo";
+
+      const banner = document.getElementById("ending-banner");
+      const badge = document.getElementById("ending-badge");
+      const title = document.getElementById("ending-title");
+      const summary = document.getElementById("ending-summary");
+
+      banner.classList.remove("ending-good", "ending-mixed", "ending-bad");
+
+      const { agua, economia, comunidad } = stats;
+
+      if (agua <= 25 || comunidad <= 25) {
+        // Desenlace 1: Extractivismo digital y crisis socioambiental
+        banner.classList.add("ending-bad");
+        badge.textContent = "⚠️ Desenlace: Extractivismo Digital y Crisis Hídrica";
+        title.textContent = "Crecimiento económico a costa de los bienes comunes";
+        summary.textContent = `Finalizaste con Agua en ${agua}%, Economía en ${economia}% y Comunidad en ${comunidad}%. Aunque el centro de datos logró instalarse con fuertes incentivos, la falta de resguardos hídricos, laborales y participativos profundizó la escasez de agua y la conflictividad social. Como advierte la Ley 27.621, no hay desarrollo sostenible posible cuando se vulneran los derechos humanos y los ecosistemas locales.`;
+      } else if (agua >= 55 && comunidad >= 60 && economia >= 40) {
+        // Desenlace 2: Transición justa y soberanía socioambiental
+        banner.classList.add("ending-good");
+        badge.textContent = "🌱 Desenlace: Transición Justa y Soberanía Socioambiental";
+        title.textContent = "Innovación tecnológica con cuidado de la vida y derechos";
+        summary.textContent = `¡Excelente equilibrio! Finalizaste con Agua en ${agua}%, Economía en ${economia}% y Comunidad en ${comunidad}%. Lograste demostrar que la transformación digital no tiene por qué basarse en el saqueo de recursos ni en la precarización. Con evaluación independiente, prioridad al derecho humano al agua, energías renovables y control ciudadano, el territorio marcó reglas claras para el bien común.`;
+      } else if (economia <= 25) {
+        // Desenlace 3: Resguardo ambiental sin alternativas económicas locales
+        banner.classList.add("ending-mixed");
+        badge.textContent = "⚖️ Desenlace: Resguardo Hídrico con Tensión Económica";
+        title.textContent = "Se protegió el agua, pero faltaron alternativas productivas";
+        summary.textContent = `Finalizaste con Agua en ${agua}%, Economía en ${economia}% y Comunidad en ${comunidad}%. Tus decisiones lograron resguardar la cuenca hídrica y los derechos comunitarios frente a los riesgos del megaproyecto, pero la caída de la actividad económica dejó abierto el debate sobre cómo generar empleo digno y desarrollo local sostenible sin depender de industrias extractivas.`;
+      } else {
+        // Desenlace 4: Equilibrio en disputa
+        banner.classList.add("ending-mixed");
+        badge.textContent = "🧭 Desenlace: Equilibrio Inestable en el Territorio";
+        title.textContent = "Avances parciales y desafíos pendientes para la comunidad";
+        summary.textContent = `Finalizaste con Agua en ${agua}%, Economía en ${economia}% y Comunidad en ${comunidad}%. El proyecto avanzó mediante acuerdos intermedios que evitaron un colapso inmediato, pero persisten tensiones entre la demanda creciente de la infraestructura digital, la disponibilidad futura de agua y la participación ciudadana en el control ambiental.`;
+      }
+    }
+
+    // Inicializar barras al cargar
+    window.addEventListener("DOMContentLoaded", () => updateMeters());
+  </script>
+</body>
+</html>

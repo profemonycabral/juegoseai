@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memotest EAI: Tecnología y Recursos Naturales (Ley 27.621)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card-back: linear-gradient(135deg, #0284c7, #0d9488);
+    --card-front: #1e293b;
+    --card-matched: #064e3b;
+    --border-matched: #10b981;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 1.45rem;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .stats-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 10px 16px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .btn-reset-mini {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .btn-reset-mini:active {
+    transform: scale(0.96);
+  }
+
+  /* Cuadrícula responsiva: 3x4 en celulares, 4x3 en pantallas medianas */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: 520px) {
+    .grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+  }
+
+  .card {
+    aspect-ratio: 3 / 4;
+    perspective: 900px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+
+  .card.flipped .card-inner,
+  .card.matched .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  .card-back {
+    background: var(--card-back);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    font-size: 2.2rem;
+  }
+
+  .card-back span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+    opacity: 0.9;
+    text-transform: uppercase;
+  }
+
+  .card-front {
+    background: var(--card-front);
+    border: 2px solid rgba(56, 189, 248, 0.35);
+    transform: rotateY(180deg);
+  }
+
+  .card.matched .card-front {
+    background: var(--card-matched);
+    border-color: var(--border-matched);
+  }
+
+  .emoji {
+    font-size: 2.7rem;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  @media (min-width: 520px) {
+    .emoji { font-size: 3.1rem; }
+  }
+
+  .label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #f1f5f9;
+  }
+
+  .type-tag {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    font-weight: 800;
+  }
+
+  .tag-tech {
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+  }
+
+  .tag-nature {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+  }
+
+  /* Panel educativo inferior */
+  .info-banner {
+    background: #1e293b;
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+  }
+
+  .info-banner.success {
+    border-left-color: #10b981;
+    background: rgba(6, 78, 59, 0.45);
+  }
+
+  /* Modal final */
+  .win-box {
+    display: none;
+    text-align: center;
+    background: #1e293b;
+    border: 2px solid #10b981;
+    border-radius: 18px;
+    padding: 22px 18px;
+    margin-top: 14px;
+  }
+
+  .win-box h2 {
+    font-size: 1.4rem;
+    color: #34d399;
+    margin-bottom: 8px;
+  }
+
+  .win-box p {
+    font-size: 0.95rem;
+    color: #e2e8f0;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .btn-play-again {
+    background: #10b981;
+    color: #064e3b;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="badge">🌱 Ley EAI 27.621 • Cultura Digital</div>
+    <h1>Memotest: ¿Qué hay detrás de la pantalla?</h1>
+    <p class="subtitle">Encuentra los <strong>6 pares</strong> uniendo cada tecnología digital con el recurso natural que necesita para funcionar.</p>
+  </header>
+
+  <div class="stats-bar">
+    <span>🎯 Pares: <strong id="pairs-count">0 / 6</strong></span>
+    <span>👆 Intentos: <strong id="moves-count">0</strong></span>
+    <button class="btn-reset-mini" onclick="initGame()">🔄 Reiniciar</button>
+  </div>
+
+  <div class="grid" id="board"></div>
+
+  <div class="info-banner" id="info-banner">
+    💡 <strong>¿Cómo jugar?</strong> Toca dos cartas para darlas vuelta. Cada dispositivo o servicio digital depende de bienes naturales concretos.
+  </div>
+
+  <div class="win-box" id="win-box">
+    <h2>🎉 ¡Misión cumplida!</h2>
+    <p id="win-summary"></p>
+    <button class="btn-play-again" onclick="initGame()">🔁 Volver a jugar</button>
+  </div>
+</div>
+
+<script>
+  const pairsData = [
+    {
+      pairId: 1,
+      tech: { emoji: "📱", label: "Batería de celular" },
+      nature: { emoji: "🔋🪨", label: "Litio y cobalto" },
+      fact: "¡Bien! Las baterías recargables de celulares y notebooks dependen de la extracción minera de litio y cobalto."
+    },
+    {
+      pairId: 2,
+      tech: { emoji: "🏢💻", label: "Centro de datos (IA)" },
+      nature: { emoji: "💧❄️", label: "Agua para enfriar" },
+      fact: "¡Exacto! Los servidores de Internet e Inteligencia Artificial se calientan muchísimo y consumen grandes volúmenes de agua dulce para refrigerarse."
+    },
+    {
+      pairId: 3,
+      tech: { emoji: "🌐📡", label: "Red de Internet 24/7" },
+      nature: { emoji: "⚡🔥", label: "Electricidad y fósiles" },
+      fact: "¡Correcto! Mantener conectada la red mundial requiere electricidad permanente, gran parte aún generada con combustibles fósiles."
+    },
+    {
+      pairId: 4,
+      tech: { emoji: "🖥️🔌", label: "Cables y circuitos" },
+      nature: { emoji: "⛏️🟠", label: "Cobre y oro" },
+      fact: "¡Muy bien! El cobre y el oro son excelentes conductores eléctricos indispensables para fabricar placas, microchips y cables."
+    },
+    {
+      pairId: 5,
+      tech: { emoji: "📺✨", label: "Pantallas táctiles" },
+      nature: { emoji: "🏔️🧪", label: "Tierras raras" },
+      fact: "¡Acertaste! Los colores, el brillo y la respuesta táctil de las pantallas utilizan minerales conocidos como tierras raras."
+    },
+    {
+      pairId: 6,
+      tech: { emoji: "🗑️📱", label: "Basura electrónica" },
+      nature: { emoji: "🌱🌍", label: "Suelo y napas a cuidar" },
+      fact: "¡Excelente! Si los aparatos descartados no se reciclan en puntos seguros, sus metales pesados contaminan el suelo y el agua subterránea."
+    }
+  ];
+
+  let cards = [];
+  let flippedCards = [];
+  let matchedPairs = 0;
+  let moves = 0;
+  let lockBoard = false;
+
+  function initGame() {
+    cards = [];
+    flippedCards = [];
+    matchedPairs = 0;
+    moves = 0;
+    lockBoard = false;
+
+    document.getElementById('pairs-count').textContent = '0 / 6';
+    document.getElementById('moves-count').textContent = '0';
+    document.getElementById('win-box').style.display = 'none';
+
+    const banner = document.getElementById('info-banner');
+    banner.className = 'info-banner';
+    banner.innerHTML = '💡 <strong>¿Cómo jugar?</strong> Toca dos cartas para darlas vuelta. Cada dispositivo o servicio digital depende de bienes naturales concretos.';
+
+    // Crear las 12 cartas (6 de tecnología + 6 de recursos naturales)
+    pairsData.forEach(item => {
+      cards.push({
+        pairId: item.pairId,
+        type: 'tech',
+        emoji: item.tech.emoji,
+        label: item.tech.label,
+        fact: item.fact
+      });
+      cards.push({
+        pairId: item.pairId,
+        type: 'nature',
+        emoji: item.nature.emoji,
+        label: item.nature.label,
+        fact: item.fact
+      });
+    });
+
+    // Mezclar cartas (algoritmo Fisher-Yates)
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+
+    renderBoard();
+  }
+
+  function renderBoard() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+
+    cards.forEach((card, index) => {
+      const cardEl = document.createElement('div');
+      cardEl.className = 'card';
+      cardEl.dataset.index = index;
+
+      const tagClass = card.type === 'tech' ? 'tag-tech' : 'tag-nature';
+      const tagText = card.type === 'tech' ? 'Tecnología' : 'Naturaleza';
+
+      cardEl.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face card-back">
+            🌿
+            <span>EAI</span>
+          </div>
+          <div class="card-face card-front">
+            <span class="type-tag ${tagClass}">${tagText}</span>
+            <div class="emoji">${card.emoji}</div>
+            <div class="label">${card.label}</div>
+          </div>
+        </div>
+      `;
+
+      cardEl.addEventListener('click', () => flipCard(cardEl, card));
+      board.appendChild(cardEl);
+    });
+  }
+
+  function flipCard(cardEl, cardData) {
+    if (lockBoard) return;
+    if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+    cardEl.classList.add('flipped');
+    flippedCards.push({ el: cardEl, data: cardData });
+
+    if (flippedCards.length === 2) {
+      moves++;
+      document.getElementById('moves-count').textContent = moves;
+      checkMatch();
+    }
+  }
+
+  function checkMatch() {
+    const [first, second] = flippedCards;
+    const isMatch = first.data.pairId === second.data.pairId;
+
+    if (isMatch) {
+      first.el.classList.add('matched');
+      second.el.classList.add('matched');
+      matchedPairs++;
+      document.getElementById('pairs-count').textContent = `${matchedPairs} / 6`;
+
+      const banner = document.getElementById('info-banner');
+      banner.className = 'info-banner success';
+      banner.innerHTML = `✅ <strong>¡Par encontrado!</strong>&nbsp;${first.data.fact}`;
+
+      flippedCards = [];
+
+      if (matchedPairs === pairsData.length) {
+        setTimeout(showWinScreen, 700);
+      }
+    } else {
+      lockBoard = true;
+      setTimeout(() => {
+        first.el.classList.remove('flipped');
+        second.el.classList.remove('flipped');
+        flippedCards = [];
+        lockBoard = false;
+      }, 1050);
+    }
+  }
+
+  function showWinScreen() {
+    const winBox = document.getElementById('win-box');
+    const summary = document.getElementById('win-summary');
+    summary.innerHTML = `Completaste los <strong>6 pares en ${moves} intentos</strong>.<br>Como plantea la Ley de Educación Ambiental Integral (27.621), detrás de cada pantalla hay minerales, agua, energía y trabajo humano que debemos cuidar.`;
+    winBox.style.display = 'block';
+    winBox.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Iniciar al cargar
+  initGame();
+</script>
+</body>
+</html>

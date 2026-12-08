@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verdadero o Falso: Materialidad Digital y EAI (Ley 27.621)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --true-btn: #10b981;
+    --true-hover: #059669;
+    --false-btn: #ef4444;
+    --false-hover: #dc2626;
+    --accent: #38bdf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+  body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 760px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+  }
+
+  .flash-correct {
+    box-shadow: 0 0 35px rgba(16, 185, 129, 0.75) !important;
+    border-color: #10b981 !important;
+  }
+
+  .flash-wrong {
+    box-shadow: 0 0 35px rgba(239, 68, 68, 0.75) !important;
+    border-color: #ef4444 !important;
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .sound-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    margin-bottom: 12px;
+    line-height: 1.25;
+  }
+
+  p.subtitle {
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 24px;
+    font-size: 1.02rem;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #0284c7, #38bdf8);
+    color: #0f172a;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-2px); }
+
+  /* HUD del juego */
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+
+  .timer-bar-bg {
+    width: 100%;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .timer-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: #10b981;
+    transition: width 0.2s linear, background-color 0.3s ease;
+  }
+
+  .statement-box {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 26px 22px;
+    min-height: 145px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.45;
+    margin-bottom: 22px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .btn-choice {
+    padding: 18px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    border: none;
+    border-radius: 14px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.2s ease;
+  }
+
+  .btn-choice:hover:not(:disabled) { transform: scale(1.02); }
+  .btn-choice:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-true { background: var(--true-btn); }
+  .btn-true:hover:not(:disabled) { background: var(--true-hover); }
+  .btn-false { background: var(--false-btn); }
+  .btn-false:hover:not(:disabled) { background: var(--false-hover); }
+
+  .feedback {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 0.98rem;
+    line-height: 1.45;
+    display: none;
+  }
+
+  .feedback.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #a7f3d0; }
+  .feedback.bad { background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fecaca; }
+
+  /* Pantalla final */
+  .score-summary {
+    text-align: center;
+    background: rgba(15, 23, 42, 0.6);
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+  }
+
+  .score-big {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 6px 0;
+  }
+
+  .table-wrap {
+    max-height: 330px;
+    overflow-y: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 20px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: left;
+  }
+
+  th, td {
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    vertical-align: top;
+  }
+
+  th {
+    background: #0f172a;
+    position: sticky;
+    top: 0;
+    color: var(--accent);
+  }
+
+  .tag-ok { color: #34d399; font-weight: 700; }
+  .tag-bad { color: #f87171; font-weight: 700; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 540px) {
+    .actions { grid-template-columns: 1fr; }
+    .statement-box { font-size: 1.12rem; padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app-card">
+  <header>
+    <span class="badge">🌱 Ley EAI 27.621 • Cultura Digital</span>
+    <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊 Sonido: Activado</button>
+  </header>
+
+  <!-- PANTALLA DE INICIO -->
+  <div id="start-screen">
+    <h1>⚡ Verdadero o Falso: La huella material de Internet</h1>
+    <p class="subtitle">
+      ¿Qué hay detrás de la nube, los celulares y la inteligencia artificial? Tienes <strong>15 segundos</strong> por cada afirmación para decidir si es verdadera o falsa. ¡Cuanto más rápido respondas, más puntos sumas!
+    </p>
+    <button class="btn-primary" onclick="startGame()">🚀 Comenzar desafío (10 preguntas)</button>
+  </div>
+
+  <!-- PANTALLA DE JUEGO -->
+  <div id="game-screen" class="hidden">
+    <div class="hud">
+      <span id="q-counter">Afirmación 1 de 10</span>
+      <span id="timer-text">⏱️ 15s</span>
+      <span id="score-text">⭐ 0 pts</span>
+    </div>
+    <div class="timer-bar-bg">
+      <div class="timer-bar-fill" id="timer-bar"></div>
+    </div>
+
+    <div class="statement-box" id="statement-text"></div>
+
+    <div class="actions">
+      <button class="btn-choice btn-true" id="btn-true" onclick="submitAnswer(true)">✅ VERDADERO</button>
+      <button class="btn-choice btn-false" id="btn-false" onclick="submitAnswer(false)">❌ FALSO</button>
+    </div>
+
+    <div class="feedback" id="feedback-box"></div>
+  </div>
+
+  <!-- PANTALLA FINAL -->
+  <div id="end-screen" class="hidden">
+    <div class="score-summary">
+      <div>Puntaje Final Obtenido</div>
+      <div class="score-big" id="final-score">0 pts</div>
+      <div id="final-rank" style="font-weight:600; color:#e2e8f0;"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Afirmación y fundamento EAI</th>
+            <th>Tu resp.</th>
+            <th>Resultado</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+
+    <button class="btn-primary" onclick="startGame()">🔄 Volver a jugar</button>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      text: "Cuando guardamos archivos en 'la nube', los datos flotan de manera inmaterial sin consumir energía ni ocupar espacio físico.",
+      answer: false,
+      explanation: "Falso. 'La nube' está compuesta por enormes centros de datos físicos, cables submarinos y servidores que demandan electricidad permanente y sistemas de refrigeración."
+    },
+    {
+      text: "Un teléfono inteligente contiene decenas de minerales distintos, incluidas tierras raras, cuya extracción puede afectar los ecosistemas y territorios.",
+      answer: true,
+      explanation: "Verdadero. Como señala la geología de los medios, nuestra cultura digital depende de la minería intensiva de litio, cobre, oro y tierras raras."
+    },
+    {
+      text: "La obsolescencia programada ocurre cuando un dispositivo es diseñado para fallar o volverse incompatible en poco tiempo, obligando a reemplazarlo.",
+      answer: true,
+      explanation: "Verdadero. Esta estrategia impulsa un consumo lineal que multiplica la generación de residuos electrónicos (RAEE)."
+    },
+    {
+      text: "Entrenar y usar modelos de Inteligencia Artificial consume exactamente la misma energía que realizar una búsqueda simple de texto en Internet.",
+      answer: false,
+      explanation: "Falso. Los centros de procesamiento de IA requieren muchísima más potencia eléctrica y agua para refrigerar sus servidores."
+    },
+    {
+      text: "La refrigeración de grandes centros de datos puede generar tensiones socioambientales si se instalan en regiones con escasez hídrica.",
+      answer: true,
+      explanation: "Verdadero. Desde el núcleo 'Derecho humano al agua' de la Ley 27.621, el acceso al agua para las comunidades debe priorizarse frente a usos industriales."
+    },
+    {
+      text: "Los residuos electrónicos (RAEE) pueden tirarse junto con la basura común porque sus componentes se degradan rápido sin contaminar.",
+      answer: false,
+      explanation: "Falso. Contienen metales pesados y sustancias tóxicas (como plomo, mercurio o cadmio) que contaminan suelos y napas si no se gestionan en puntos diferenciados."
+    },
+    {
+      text: "La 'cultura del descarte' señalada en la encíclica Laudato si' y en la Ley 27.621 abarca tanto a los objetos desechables como a la precarización de las personas.",
+      answer: true,
+      explanation: "Verdadero. La crisis socioambiental es una sola: la misma lógica que descarta aparatos precariza el trabajo humano en plataformas y cadenas extractivas."
+    },
+    {
+      text: "El reparto por aplicaciones y el etiquetado de datos para IA funcionan de forma automática sin intervención ni esfuerzo de trabajadores humanos.",
+      answer: false,
+      explanation: "Falso. Detrás de los algoritmos hay millones de trabajadores humanos que sostienen la infraestructura, muchas veces sin derechos laborales plenos."
+    },
+    {
+      text: "Reparar dispositivos, exigir el 'derecho a reparar' y alargar su vida útil son formas concretas de ejercer la ciudadanía ambiental.",
+      answer: true,
+      explanation: "Verdadero. En sintonía con el eje 'Ejercer nuestros derechos', cuestionar el recambio constante reduce la demanda de minerales y basura electrónica."
+    },
+    {
+      text: "Más del 95% del tráfico intercontinental de Internet viaja a través de satélites en el espacio y casi nada por cables en el océano.",
+      answer: false,
+      explanation: "Falso. Más del 95% de las comunicaciones globales viajan por una extensa red física de cables de fibra óptica submarinos."
+    }
+  ];
+
+  let currentIdx = 0;
+  let score = 0;
+  let timeLeft = 15;
+  let timerInterval = null;
+  let soundEnabled = true;
+  let history = [];
+  let audioCtx = null;
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'correct') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(140, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } else if (type === 'tick') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.06);
+      }
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊 Sonido: Activado' : '🔇 Sonido: Silenciado';
+  }
+
+  function startGame() {
+    currentIdx = 0;
+    score = 0;
+    history = [];
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('end-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    clearInterval(timerInterval);
+    const q = questions[currentIdx];
+    timeLeft = 15;
+
+    const card = document.getElementById('app-card');
+    card.classList.remove('flash-correct', 'flash-wrong');
+
+    document.getElementById('q-counter').textContent = `Afirmación ${currentIdx + 1} de ${questions.length}`;
+    document.getElementById('score-text').textContent = `⭐ ${score} pts`;
+    document.getElementById('statement-text').textContent = q.text;
+    document.getElementById('btn-true').disabled = false;
+    document.getElementById('btn-false').disabled = false;
+
+    const fb = document.getElementById('feedback-box');
+    fb.style.display = 'none';
+    fb.className = 'feedback';
+
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerUI();
+      if (timeLeft <= 4 && timeLeft > 0) playTone('tick');
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        submitAnswer(null);
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    document.getElementById('timer-text').textContent = `⏱️ ${timeLeft}s`;
+    const bar = document.getElementById('timer-bar');
+    const pct = (timeLeft / 15) * 100;
+    bar.style.width = pct + '%';
+    if (timeLeft > 8) bar.style.backgroundColor = '#10b981';
+    else if (timeLeft > 4) bar.style.backgroundColor = '#f59e0b';
+    else bar.style.backgroundColor = '#ef4444';
+  }
+
+  function submitAnswer(userChoice) {
+    clearInterval(timerInterval);
+    document.getElementById('btn-true').disabled = true;
+    document.getElementById('btn-false').disabled = true;
+
+    const q = questions[currentIdx];
+    const isCorrect = userChoice === q.answer;
+    const card = document.getElementById('app-card');
+    const fb = document.getElementById('feedback-box');
+
+    let earned = 0;
+    if (isCorrect) {
+      earned = 100 + (timeLeft * 10);
+      score += earned;
+      card.classList.add('flash-correct');
+      fb.classList.add('ok');
+      fb.innerHTML = `<strong>🎉 ¡Correcto! (+${earned} pts)</strong><br>${q.explanation}`;
+      playTone('correct');
+    } else {
+      card.classList.add('flash-wrong');
+      fb.classList.add('bad');
+      const reason = userChoice === null ? '⏰ ¡Se acabó el tiempo!' : '❌ Respuesta incorrecta.';
+      fb.innerHTML = `<strong>${reason}</strong><br>${q.explanation}`;
+      playTone('wrong');
+    }
+
+    document.getElementById('score-text').textContent = `⭐ ${score} pts`;
+    fb.style.display = 'block';
+
+    history.push({
+      num: currentIdx + 1,
+      text: q.text,
+      explanation: q.explanation,
+      user: userChoice === null ? 'Sin tiempo' : (userChoice ? 'Verdadero' : 'Falso'),
+      correct: isCorrect
+    });
+
+    setTimeout(() => {
+      currentIdx++;
+      if (currentIdx < questions.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }, 3400);
+  }
+
+  function showResults() {
+    document.getElementById('game-screen').classList.add('hidden');
+    document.getElementById('end-screen').classList.remove('hidden');
+    document.getElementById('final-score').textContent = `${score} pts`;
+
+    const hits = history.filter(h => h.correct).length;
+    let rank = '';
+    if (hits >= 9) rank = `🏆 ¡Excelente! ${hits}/10 aciertos. Mirada crítica sobre la huella digital.`;
+    else if (hits >= 6) rank = `🌿 ¡Muy bien! ${hits}/10 aciertos. Buen análisis socioambiental.`;
+    else rank = `🔍 ${hits}/10 aciertos. ¡Buen punto de partida para debatir en clase!`;
+
+    document.getElementById('final-rank').textContent = rank;
+
+    const tbody = document.getElementById('results-body');
+    tbody.innerHTML = '';
+    history.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${item.num}</strong></td>
+        <td>
+          <div style="font-weight:600; margin-bottom:4px;">${item.text}</div>
+          <div style="color:#94a3b8; font-size:0.82rem;">${item.explanation}</div>
+        </td>
+        <td>${item.user}</td>
+        <td class="${item.correct ? 'tag-ok' : 'tag-bad'}">${item.correct ? '✔ Acierto' : '✘ Error'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+</script>
+</body>
+</html>
