@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Misión: Rescate Electrónico! - Trivia EAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Tipografía lúdica y de alta legibilidad para estudiantes de primaria/ciclo básico */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #065f46 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animaciones suaves para transiciones y feedback */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Estilo táctil tipo botón 3D para las opciones */
+    .btn-option {
+      transition: all 0.18s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-option:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-option:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-action {
+      transition: all 0.18s ease;
+      box-shadow: 0 5px 0 #15803d;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #15803d;
+    }
+
+    .btn-action:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+
+    /* Patrón sutil de fondo */
+    .bg-circuit {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+    }
+  </style>
+</head>
+<body class="bg-circuit flex items-center justify-center p-3 sm:p-6 text-slate-800 select-none">
+
+  <!-- Contenedor Principal de la Aplicación -->
+  <main class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-emerald-400/80 overflow-hidden">
+    
+    <!-- Encabezado Institucional / EAI -->
+    <header class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-bold text-emerald-400">
+        <span>🌱</span>
+        <span>Educación Ambiental Integral (Ley 27.621)</span>
+      </div>
+      <span class="bg-slate-800 px-3 py-1 rounded-full text-slate-300 font-semibold">6° y 7° Grado</span>
+    </header>
+
+    <!-- PANTALLA 1: INICIO -->
+    <section id="screen-start" class="p-6 sm:p-10 text-center animate-pop">
+      <div class="inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-emerald-100 border-4 border-emerald-400 text-5xl sm:text-6xl mb-5 animate-float shadow-inner">
+        ♻️📱
+      </div>
+      
+      <h1 class="text-3xl sm:text-5xl font-bold text-slate-900 mb-3 tracking-tight">
+        ¡Misión: Rescate Electrónico!
+      </h1>
+      
+      <p class="text-base sm:text-lg text-slate-600 max-w-lg mx-auto mb-6 leading-relaxed font-semibold">
+        ¿Sabés qué pasa con los celulares, compus y pilas cuando dejan de usarse? Poné a prueba tus conocimientos en este desafío de <strong>8 preguntas</strong> y convertite en guardián del planeta.
+      </p>
+
+      <!-- Tarjetas informativas rápidas -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-8 text-center">
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+          <div class="text-2xl sm:text-3xl mb-1">🔋</div>
+          <div class="text-xs sm:text-sm font-bold text-sky-900">8 Desafíos</div>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+          <div class="text-2xl sm:text-3xl mb-1">💡</div>
+          <div class="text-xs sm:text-sm font-bold text-amber-900">Aprendé jugando</div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+          <div class="text-2xl sm:text-3xl mb-1">🏆</div>
+          <div class="text-xs sm:text-sm font-bold text-emerald-900">Ganá tu insignia</div>
+        </div>
+      </div>
+
+      <button 
+        onclick="startGame()" 
+        class="btn-action w-full sm:w-auto px-10 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-title text-xl sm:text-2xl font-bold rounded-2xl cursor-pointer inline-flex items-center justify-center gap-3">
+        <span>🚀</span>
+        <span>¡Comenzar Misión!</span>
+      </button>
+    </section>
+
+    <!-- PANTALLA 2: JUEGO (TRIVIA) -->
+    <section id="screen-quiz" class="hidden p-5 sm:p-8">
+      
+      <!-- Barra superior: Progreso y Puntaje -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-2 font-extrabold text-sm sm:text-base">
+          <span class="bg-indigo-100 text-indigo-800 px-3.5 py-1 rounded-full">
+            Pregunta <span id="current-q-num">1</span> de <span id="total-q-num">8</span>
+          </span>
+          <span class="bg-amber-100 text-amber-800 px-3.5 py-1 rounded-full flex items-center gap-1.5">
+            <span>⭐</span>
+            <span>Puntos: <span id="score-display">0</span></span>
+          </span>
+        </div>
+
+        <!-- Barra de progreso visual -->
+        <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden p-0.5 border border-slate-300">
+          <div 
+            id="progress-bar" 
+            class="h-full bg-gradient-to-r from-emerald-400 via-teal-500 to-sky-500 rounded-full transition-all duration-500 ease-out"
+            style="width: 12.5%;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de la Pregunta -->
+      <div id="question-container" class="animate-pop">
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-6 mb-5 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <div id="question-emoji" class="text-5xl sm:text-6xl bg-white w-20 h-20 rounded-2xl flex items-center justify-center shadow-sm border border-slate-200 shrink-0">
+            📱
+          </div>
+          <div>
+            <span id="question-tag" class="inline-block text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-100 px-2.5 py-0.5 rounded-md mb-1.5">
+              Concepto Clave
+            </span>
+            <h2 id="question-text" class="text-lg sm:text-2xl font-bold text-slate-900 leading-snug">
+              Cargando pregunta...
+            </h2>
+          </div>
+        </div>
+
+        <!-- Contenedor de Botones de Respuesta Grandes y Coloridos -->
+        <div id="options-container" class="grid grid-cols-1 gap-3.5 mb-5">
+          <!-- Se generan dinámicamente por JS -->
+        </div>
+
+        <!-- Caja de Retroalimentación (Feedback inmediato) -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 mb-5 animate-pop">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="text-3xl sm:text-4xl shrink-0">🎉</div>
+            <div>
+              <h3 id="feedback-title" class="text-lg sm:text-xl font-bold mb-1">¡Excelente!</h3>
+              <p id="feedback-text" class="text-sm sm:text-base font-semibold leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón Siguiente Pregunta -->
+        <div class="flex justify-end">
+          <button 
+            id="btn-next" 
+            onclick="nextQuestion()" 
+            class="hidden btn-action w-full sm:w-auto px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-white font-title text-lg sm:text-xl font-bold rounded-2xl cursor-pointer items-center justify-center gap-2">
+            <span id="btn-next-text">Siguiente pregunta</span>
+            <span>➡️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: RESULTADOS FINALES -->
+    <section id="screen-result" class="hidden p-6 sm:p-10 text-center animate-pop">
+      <div id="result-badge" class="inline-flex items-center justify-center w-28 h-28 rounded-full bg-amber-100 border-4 border-amber-400 text-6xl mb-4 animate-float shadow-md">
+        🏆
+      </div>
+
+      <div class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs sm:text-sm uppercase tracking-wider px-4 py-1 rounded-full mb-2">
+        ¡Misión Completada!
+      </div>
+
+      <h2 id="result-title" class="text-3xl sm:text-4xl font-bold text-slate-900 mb-2">
+        ¡Sos un Guardián del Ambiente!
+      </h2>
+
+      <!-- Marcador Final -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 max-w-sm mx-auto my-5 shadow-lg">
+        <div class="text-sm text-slate-300 font-bold uppercase mb-1">Tu puntaje final</div>
+        <div class="text-4xl sm:text-5xl font-title font-bold text-amber-400">
+          <span id="final-score">0</span> <span class="text-xl text-slate-400">/ 800 pts</span>
+        </div>
+        <div id="final-correct-count" class="text-sm text-emerald-400 font-bold mt-1">
+          Acertaste 0 de 8 preguntas
+        </div>
+      </div>
+
+      <!-- Mensaje Reflexivo sobre la Cultura del Descarte y EAI -->
+      <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 text-left mb-7">
+        <h3 class="font-bold text-emerald-900 text-base sm:text-lg mb-1.5 flex items-center gap-2">
+          <span>🌍</span>
+          <span>Para seguir pensando juntos:</span>
+        </h3>
+        <p id="result-reflection" class="text-sm sm:text-base text-emerald-950 leading-relaxed font-semibold">
+          Cada celular, compu o cargador guarda minerales valiosos de nuestra Tierra y mucho trabajo humano. Cuidar nuestros dispositivos, repararlos antes de tirarlos y llevarlos a puntos verdes cuando ya no sirven ayuda a frenar la <strong>cultura del descarte</strong> y proteger el agua y el suelo de nuestras comunidades.
+        </p>
+      </div>
+
+      <button 
+        onclick="startGame()" 
+        class="btn-action w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-title text-xl font-bold rounded-2xl cursor-pointer inline-flex items-center justify-center gap-2">
+        <span>🔄</span>
+        <span>Volver a jugar</span>
+      </button>
+    </section>
+
+  </main>
+
+  <script>
+    // Banco de 8 preguntas alineadas con Educación Ambiental Integral (Ley 27.621)
+    // Adaptadas al lenguaje cercano para estudiantes de 11 años (Argentina)
+    const questions = [
+      {
+        emoji: "🔌",
+        tag: "¿Qué son los RAEE?",
+        question: "Cuando un celular, una compu, un televisor o unos auriculares dejan de funcionar y se tiran, se convierten en RAEE. ¿Qué significa esa sigla?",
+        options: [
+          "Robots Automáticos En Acción",
+          "Residuos de Aparatos Eléctricos y Electrónicos",
+          "Redes Ambientales de Energía Especial"
+        ],
+        correct: 1,
+        praise: "¡Genial! Arrancaste con toda la energía. Ya sabés cómo se llaman estos residuos.",
+        explanation: "RAEE significa Residuos de Aparatos Eléctricos y Electrónicos. Incluye todo aparato que necesita electricidad o pilas para funcionar y que ya no usamos."
+      },
+      {
+        emoji: "⛏️",
+        tag: "Minerales y Territorio",
+        question: "¿De dónde salen los materiales con los que se fabrican las pantallas y baterías de nuestros celulares?",
+        options: [
+          "Se crean de la nada adentro de internet",
+          "Se extraen de la naturaleza, como el litio, el cobre y el oro",
+          "Se fabrican únicamente con agua y aire"
+        ],
+        correct: 1,
+        praise: "¡Excelente! Detrás de cada pantalla hay minerales reales extraídos de la Tierra.",
+        explanation: "Aunque parezca que lo digital 'no pesa nada', fabricar un celular requiere extraer muchos minerales (como litio, cobre, oro y tierras raras) de los ecosistemas."
+      },
+      {
+        emoji: "⏳",
+        tag: "Cultura del descarte",
+        question: "¿Qué es la 'obsolescencia programada' de la que hablan los especialistas ambientales?",
+        options: [
+          "Cuando un aparato se fabrica para durar poco tiempo y obligarnos a comprar uno nuevo",
+          "Un programa de televisión sobre inventos antiguos",
+          "Una aplicación que limpia la memoria del celular"
+        ],
+        correct: 0,
+        praise: "¡Muy bien! Identificaste uno de los secretos de la cultura del descarte.",
+        explanation: "La obsolescencia programada ocurre cuando los productos se diseñan para fallar rápido o dejar de actualizarse, generando montañas de basura electrónica innecesaria."
+      },
+      {
+        emoji: "🔋",
+        tag: "Cuidado del agua y suelo",
+        question: "¿Por qué es tan peligroso tirar pilas, baterías o celulares rotos junto con la basura común de casa?",
+        options: [
+          "Porque ocupan mucho lugar en el camión recolector",
+          "Porque contienen metales pesados tóxicos que pueden contaminar el agua y el suelo",
+          "Porque hacen ruido cuando se aplastan"
+        ],
+        correct: 1,
+        praise: "¡Así se hace! Proteger el agua y el suelo es un derecho y una responsabilidad de todos.",
+        explanation: "Las baterías y placas electrónicas tienen sustancias tóxicas (como plomo, mercurio o cadmio) que, si terminan en basurales comunes, contaminan las napas de agua y la tierra."
+      },
+      {
+        emoji: "♻️",
+        tag: "Reciclaje seguro",
+        question: "Si en tu casa hay un teclado roto, un cargador viejo o una tablet que ya no prende, ¿cuál es la mejor decisión?",
+        options: [
+          "Tirarlos en el tacho de residuos húmedos",
+          "Quemarlos en el fondo para que desaparezcan",
+          "Llevarlos a un Punto Verde o campaña de recolección de residuos electrónicos"
+        ],
+        correct: 2,
+        praise: "¡Impecable! Llevarlos a un Punto Verde permite recuperar materiales y evitar contaminación.",
+        explanation: "En los Puntos Verdes o plantas de reciclaje especializado, técnicos capacitados desarman los aparatos de forma segura y recuperan plásticos, metales y cables para volver a usarlos."
+      },
+      {
+        emoji: "🛠️",
+        tag: "Consumo responsable",
+        question: "Antes de pedir o comprar un dispositivo nuevo porque el nuestro anda un poco lento, ¿qué acción ayuda más al ambiente?",
+        options: [
+          "Intentar repararlo, limpiar su memoria o pasárselo a alguien que lo necesite",
+          "Guardarlo olvidado para siempre en el fondo de un cajón",
+          "Tirarlo a la basura para hacer espacio"
+        ],
+        correct: 0,
+        praise: "¡Exacto! Reparar y reutilizar es la mejor forma de frenar el desperdicio.",
+        explanation: "El mejor residuo es el que no se genera. Reparar un equipo, cuidar su batería o regalarlo si todavía funciona alarga su vida útil y evita extraer nuevos recursos."
+      },
+      {
+        emoji: "🏢",
+        tag: "La huella de la nube",
+        question: "Cuando guardamos fotos 'en la nube' o miramos videos por streaming, ¿dónde está realmente esa información?",
+        options: [
+          "Flotando en las nubes reales del cielo",
+          "En gigantescos centros de datos que consumen muchísima electricidad y agua",
+          "Adentro de las antenas de radio"
+        ],
+        correct: 1,
+        praise: "¡Crack total! Descubriste que 'la nube' tiene cables, edificios y un gran consumo energético.",
+        explanation: "La 'nube' son enormes edificios llamados centros de datos llenos de computadoras encendidas las 24 horas, que necesitan muchísima energía eléctrica y agua para enfriarse."
+      },
+      {
+        emoji: "🤝",
+        tag: "Trabajo y Solidaridad",
+        question: "¿Qué nos enseña la Educación Ambiental Integral sobre los residuos electrónicos y las personas?",
+        options: [
+          "Que la tecnología solo afecta a los animales y nunca a las personas",
+          "Que cuidar el ambiente también es cuidar la salud y el trabajo digno de quienes reciclan",
+          "Que cada uno debe comprar todos los aparatos nuevos que pueda"
+        ],
+        correct: 1,
+        praise: "¡Felicitaciones! Entendiste el corazón de la Educación Ambiental Integral.",
+        explanation: "Para la Ley de EAI, lo ambiental y lo social van siempre juntos: reciclar de manera organizada protege nuestra naturaleza y dignifica el trabajo de recuperadores y técnicos."
+      }
+    ];
+
+    // Paleta de colores alegres para los botones de opción (A, B, C)
+    const optionStyles = [
+      { bg: "bg-sky-500 hover:bg-sky-400", border: "border-sky-600", badge: "bg-sky-700", letter: "A" },
+      { bg: "bg-violet-500 hover:bg-violet-400", border: "border-violet-600", badge: "bg-violet-700", letter: "B" },
+      { bg: "bg-amber-500 hover:bg-amber-400", border: "border-amber-600", badge: "bg-amber-700", letter: "C" }
+    ];
+
+    // Mensajes variados de aliento
+    const praiseHeaders = [
+      "¡Sos un/a genio/a! 🌟",
+      "¡Respuesta correcta! 🎉",
+      "¡Excelente jugada! 🚀",
+      "¡Muy bien pensado! 💡"
+    ];
+
+    // Variables de estado del juego
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let correctAnswers = 0;
+    let answered = false;
+
+    // Referencias al DOM
+    const screenStart = document.getElementById("screen-start");
+    const screenQuiz = document.getElementById("screen-quiz");
+    const screenResult = document.getElementById("screen-result");
+
+    const currentQNum = document.getElementById("current-q-num");
+    const totalQNum = document.getElementById("total-q-num");
+    const scoreDisplay = document.getElementById("score-display");
+    const progressBar = document.getElementById("progress-bar");
+
+    const questionContainer = document.getElementById("question-container");
+    const questionEmoji = document.getElementById("question-emoji");
+    const questionTag = document.getElementById("question-tag");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackIcon = document.getElementById("feedback-icon");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackText = document.getElementById("feedback-text");
+    const btnNext = document.getElementById("btn-next");
+    const btnNextText = document.getElementById("btn-next-text");
+
+    // Inicia o reinicia la trivia
+    function startGame() {
+      currentQuestionIndex = 0;
+      score = 0;
+      correctAnswers = 0;
+      answered = false;
+
+      totalQNum.textContent = questions.length;
+      scoreDisplay.textContent = "0";
+
+      screenStart.classList.add("hidden");
+      screenResult.classList.add("hidden");
+      screenQuiz.classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    // Dibuja la pregunta actual y sus botones
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentQuestionIndex];
+
+      // Reiniciar animación del contenedor
+      questionContainer.classList.remove("animate-pop");
+      void questionContainer.offsetWidth;
+      questionContainer.classList.add("animate-pop");
+
+      // Actualizar barra de progreso e indicadores
+      const questionNumber = currentQuestionIndex + 1;
+      currentQNum.textContent = questionNumber;
+      const progressPercent = (questionNumber / questions.length) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+
+      // Cargar contenido de la pregunta
+      questionEmoji.textContent = q.emoji;
+      questionTag.textContent = q.tag;
+      questionText.textContent = q.question;
+
+      // Ocultar retroalimentación y botón siguiente
+      feedbackBox.classList.add("hidden");
+      btnNext.classList.add("hidden");
+      btnNext.classList.remove("inline-flex");
+
+      // Crear botones grandes y coloridos
+      optionsContainer.innerHTML = "";
+      q.options.forEach((optionText, index) => {
+        const style = optionStyles[index];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `btn-option w-full text-left p-4 sm:p-5 rounded-2xl text-white font-bold text-base sm:text-lg flex items-center gap-3.5 cursor-pointer border-b-4 ${style.bg} ${style.border}`;
+        button.onclick = () => selectAnswer(index, button);
+
+        button.innerHTML = `
+          <span class="${style.badge} w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-title text-lg sm:text-xl shrink-0 shadow-inner">
+            ${style.letter}
+          </span>
+          <span class="leading-snug">${optionText}</span>
+        `;
+
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    // Maneja la elección del estudiante
+    function selectAnswer(selectedIndex, selectedButton) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentQuestionIndex];
+      const isCorrect = selectedIndex === q.correct;
+      const allButtons = optionsContainer.querySelectorAll("button");
+
+      // Deshabilitar todos los botones y marcar visualmente correcta/incorrecta
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:bg-sky-400", "hover:bg-violet-400", "hover:bg-amber-400");
+
+        if (idx === q.correct) {
+          btn.className = "w-full text-left p-4 sm:p-5 rounded-2xl text-white font-bold text-base sm:text-lg flex items-center gap-3.5 bg-emerald-600 border-4 border-emerald-300 shadow-md scale-[1.01] transition-all";
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.className = "w-full text-left p-4 sm:p-5 rounded-2xl text-white font-bold text-base sm:text-lg flex items-center gap-3.5 bg-rose-600 border-4 border-rose-300 opacity-95 animate-shake";
+        } else {
+          btn.className = "w-full text-left p-4 sm:p-5 rounded-2xl text-slate-600 font-bold text-base sm:text-lg flex items-center gap-3.5 bg-slate-200 border-2 border-slate-300 opacity-60";
+        }
+      });
+
+      // Mostrar mensaje de aliento o explicación educativa
+      feedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-400", "text-emerald-950", "bg-amber-50", "border-amber-400", "text-amber-950");
+
+      if (isCorrect) {
+        score += 100;
+        correctAnswers++;
+        scoreDisplay.textContent = score;
+
+        const randomHeader = praiseHeaders[currentQuestionIndex % praiseHeaders.length];
+        feedbackBox.classList.add("bg-emerald-50", "border-emerald-400", "text-emerald-950");
+        feedbackIcon.textContent = "🎉";
+        feedbackTitle.textContent = randomHeader;
+        feedbackText.textContent = `${q.praise} ${q.explanation}`;
+      } else {
+        feedbackBox.classList.add("bg-amber-50", "border-amber-400", "text-amber-950");
+        feedbackIcon.textContent = "💡";
+        feedbackTitle.textContent = "¡Buen intento! Miremos este dato clave:";
+        feedbackText.textContent = q.explanation;
+      }
+
+      // Mostrar botón para avanzar
+      btnNextText.textContent = (currentQuestionIndex === questions.length - 1) 
+        ? "Ver mi resultado final" 
+        : "Siguiente pregunta";
+      btnNext.classList.remove("hidden");
+      btnNext.classList.add("inline-flex");
+    }
+
+    // Avanza a la siguiente pregunta o a la pantalla final
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // Muestra el resumen y la insignia obtenida
+    function showResults() {
+      screenQuiz.classList.add("hidden");
+      screenResult.classList.remove("hidden");
+
+      const finalScoreEl = document.getElementById("final-score");
+      const finalCorrectCountEl = document.getElementById("final-correct-count");
+      const resultBadgeEl = document.getElementById("result-badge");
+      const resultTitleEl = document.getElementById("result-title");
+
+      finalScoreEl.textContent = score;
+      finalCorrectCountEl.textContent = `Acertaste ${correctAnswers} de ${questions.length} preguntas`;
+
+      if (correctAnswers >= 7) {
+        resultBadgeEl.textContent = "🏆";
+        resultTitleEl.textContent = "¡Experto/a en Rescate Electrónico!";
+      } else if (correctAnswers >= 4) {
+        resultBadgeEl.textContent = "🌟";
+        resultTitleEl.textContent = "¡Gran Defensor/a del Ambiente!";
+      } else {
+        resultBadgeEl.textContent = "🌱";
+        resultTitleEl.textContent = "¡Buen comienzo como Explorador/a Ambiental!";
+      }
+    }
+  </script>
+</body>
+</html>
