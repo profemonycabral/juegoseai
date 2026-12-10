@@ -1,0 +1,345 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rastros de la nube</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Juego de ocho misiones para recorrer recursos sobre la materialidad de internet: cables submarinos, satélites Starlink, trabajo humano detrás de la IA y costo ambiental. Cada misión tiene un recurso para abrir, una observación, una pregunta con verificación y una reflexión; al completarla se gana una pieza de la idea central. Incluye una guía para quien coordina. Se parece a una caza del tesoro o a una ficha de WebQuest para usar en el celular.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Concepto: expedición cartográfica. Un "cable" de ocho nodos que se ilumina a medida que se completan misiones.
+   Paleta: índigo del documento de la formación sobre neutros azulados; ámbar solo para las piezas ganadas. */
+:root{
+  --bg:#f3f5fb; --surface:#ffffff; --ink:#16203a; --muted:#566182; --line:#d8deee;
+  --accent:#5c6bc0; --on-accent:#ffffff; --accent-soft:#e8ebf8; --accent-ink:#3d4a9a;
+  --signal:#8a5300; --signal-bg:#fff0d2; --signal-line:#f0c677;
+  --ok:#25704a; --ok-bg:#e2f3e9; --bad:#a63a2a; --bad-bg:#fbe7e2;
+  --f-head:'Space Grotesk',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1530; --surface:#162044; --ink:#e8ecfa; --muted:#a6b0d4; --line:#2b3763;
+  --accent:#8c98e6; --on-accent:#0e1530; --accent-soft:#212d5c; --accent-ink:#b7c0f5;
+  --signal:#f2b24a; --signal-bg:#3a2e12; --signal-line:#7a5a1d;
+  --ok:#7bd3a1; --ok-bg:#143626; --bad:#ff9d8a; --bad-bg:#4a2019; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1530; --surface:#162044; --ink:#e8ecfa; --muted:#a6b0d4; --line:#2b3763;
+  --accent:#8c98e6; --on-accent:#0e1530; --accent-soft:#212d5c; --accent-ink:#b7c0f5;
+  --signal:#f2b24a; --signal-bg:#3a2e12; --signal-line:#7a5a1d;
+  --ok:#7bd3a1; --ok-bg:#143626; --bad:#ff9d8a; --bad-bg:#4a2019; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:grid;gap:22px}
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,6.5vw,2.6rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0}
+a{color:var(--accent-ink)}
+.mono{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{color:var(--muted);max-width:60ch}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* encabezado + cable */
+.head{display:grid;gap:10px}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav a{padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500;font-size:.92rem;border:1px solid transparent}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--line)}
+.track{display:grid;grid-template-columns:repeat(8,1fr);position:relative;padding-top:6px}
+.track::before{content:"";position:absolute;left:6.25%;right:6.25%;top:21px;height:4px;border-radius:2px;
+  background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 12px)}
+.node{position:relative;display:grid;justify-items:center;gap:4px;text-decoration:none;color:var(--muted);font-family:var(--f-mono);font-size:.72rem;padding:0 0 2px}
+.node i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);font-style:normal;font-weight:500;color:var(--muted);position:relative;z-index:1}
+.node.done i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.node.now i{border-color:var(--accent);color:var(--accent-ink)}
+.count{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+
+/* bloques */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.howto{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.howto div{display:grid;gap:4px;align-content:start}
+.howto b{font-family:var(--f-head)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.m{display:grid;gap:8px;align-content:start;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.m:hover{border-color:var(--accent)}
+.m .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.m .name{font-family:var(--f-head);font-weight:700;font-size:1.15rem}
+.m .res{color:var(--muted);font-size:.92rem}
+.pill{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
+.pill.done{background:var(--ok-bg);color:var(--ok)}
+.btn{font:600 1rem var(--f-body);border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:var(--on-accent);cursor:pointer;text-decoration:none;display:inline-block;text-align:center;min-height:46px}
+.btn.alt{background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* misión */
+.back{font-weight:500;text-decoration:none;display:inline-block}
+.step{display:grid;gap:10px}
+.step .n{font-family:var(--f-mono);font-size:.78rem;color:var(--accent-ink);letter-spacing:.06em;text-transform:uppercase}
+textarea{width:100%;min-height:92px;resize:vertical;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.opts{display:grid;gap:8px;border:0;padding:0;margin:0;min-width:0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb{padding:12px;border-radius:10px;font-size:.95rem}
+.fb.ok{background:var(--ok-bg);color:var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--bad)}
+details.hint{color:var(--muted);font-size:.95rem}
+details.hint summary{cursor:pointer;color:var(--accent-ink);font-weight:500}
+.reward{background:var(--signal-bg);border:1px solid var(--signal-line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.piece{font-family:var(--f-head);font-weight:700;font-size:1.6rem;color:var(--signal);animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.report{font:.86rem/1.5 var(--f-mono);min-height:150px}
+.gate{color:var(--muted);font-size:.92rem}
+
+/* sala de comando */
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.slot{border:1px dashed var(--line);border-radius:10px;padding:12px;display:grid;gap:2px;min-height:68px;align-content:center;background:var(--surface)}
+.slot.got{border:1px solid var(--signal-line);background:var(--signal-bg);color:var(--signal);font-weight:600;font-family:var(--f-head)}
+.slot .k{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);font-weight:500}
+.phrase{font:700 clamp(1.4rem,5vw,2rem)/1.25 var(--f-head);text-wrap:balance}
+ol.plain,ul.plain{margin:0;padding-left:1.2rem;display:grid;gap:6px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.status{min-height:1.4em;font-size:.9rem;color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.piece{animation:none}}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+var PHRASE_NOTE = 'La idea central del encuentro';
+var MISSIONS = [
+ {id:1, code:'Fondo del mar', tipo:'Mapa interactivo', min:12, recurso:'Submarine Cable Map', url:'https://www.submarinecablemap.com', pieza:'Las tecnologías',
+  briefing:'TeleGeography mantiene este mapa gratuito de los cables de fibra óptica que cruzan océanos y mares. Tu misión: descubrir por dónde salen del país los datos que enviás todos los días.',
+  nota:'',
+  observa:'Buscá la Argentina en el mapa. ¿En qué punto de la costa llegan los cables y hacia qué países o continentes conectan? Anotá el nombre de un cable y de un punto de llegada.',
+  pista:'Si no la encontrás enseguida, mirá la costa atlántica de la provincia de Buenos Aires.',
+  quiz:{q:'Según la descripción del mapa, ¿por dónde viaja la inmensa mayoría del tráfico internacional de datos?', opts:['Por satélites','Por cables submarinos de fibra óptica','Por el aire, como ondas','Por antenas de telefonía celular'], ok:1,
+   why:'Los cables de fibra óptica que cruzan océanos y mares transportan la inmensa mayoría del tráfico internacional de datos. Es infraestructura física, tendida en el fondo del mar.'},
+  piensa:'Mirá dónde se concentran los cables, dónde empiezan y dónde terminan. ¿Qué regiones tienen muchos y cuáles pocos? ¿Qué significa eso para quién controla la red y quién depende de ella?',
+  dato:'La mayor parte del tráfico internacional de datos viaja por cables submarinos de fibra óptica, no por el aire ni por satélites.'},
+ {id:2, code:'Red a la vista', tipo:'Animación', min:8, recurso:'Animación 1 de cables submarinos', url:'https://x.com/tylermorganwall/status/1440669533157556227', pieza:'digitales',
+  briefing:'Esta animación dibuja la red completa de cables submarinos. Mirala dos veces: la primera para entenderla, la segunda para buscar patrones.',
+  nota:'Está publicada en X y puede pedir que inicies sesión. Si no abre, pasá a la misión 3 y volvé después.',
+  observa:'Anotá en qué zonas del mundo se ve la red más densa y dónde queda Sudamérica dentro de ella.',
+  pista:'',
+  quiz:{q:'Si Internet "está en la nube", ¿cómo se explica que esta animación dibuje una red?', opts:['Porque los cables son solo un adorno de la animación','Porque "la nube" es una metáfora: los datos se mueven por una infraestructura física que se puede mapear','Porque la nube tiene forma de red','Porque la animación es una ficción'], ok:1,
+   why:'"La nube" es una metáfora. Detrás hay cables, equipos y edificios concretos, y por eso se pueden dibujar, medir y comparar.'},
+  piensa:'¿Qué hay detrás de cada línea que la animación no muestra? Pensá en materiales, energía y personas.',
+  dato:'Internet tiene forma de red de cables: se puede mapear y medir, y se puede ver quién queda mejor o peor conectado.'},
+ {id:3, code:'Del telégrafo a hoy', tipo:'Animación', min:8, recurso:'Animación 2 de cables submarinos', url:'https://youtu.be/6dkiqJ_IZGw', pieza:'no eliminan',
+  briefing:'Los primeros cables submarinos se tendieron en la década de 1850. Esta animación muestra cómo creció la red desde entonces.',
+  nota:'',
+  observa:'Anotá en qué momento la red crece más rápido y qué región se suma más tarde.',
+  pista:'',
+  quiz:{q:'¿Qué transportaban los primeros cables submarinos, tendidos en la década de 1850?', opts:['Llamadas de video','Telegrafía','Tráfico de Internet','Radio FM'], ok:1,
+   why:'Transportaban telegrafía. Hoy esos cables transportan nuestro tráfico telefónico y de Internet.'},
+  piensa:'Los primeros cables son de la década de 1850. ¿Qué te dice eso sobre la idea de que lo digital es algo nuevo y sin materia?',
+  dato:'Los cables submarinos existen desde la década de 1850: primero llevaban telegrafía y hoy llevan nuestras llamadas y nuestro Internet.'},
+ {id:4, code:'Tender un cable', tipo:'Video', min:10, recurso:'Cómo funciona internet: los cables submarinos que conectan al mundo', url:'https://youtu.be/u1xxZ8r2rRc', pieza:'la materialidad;',
+  briefing:'El video muestra la infraestructura que hace falta para tender un cable submarino. Tu misión: contar cuántas cosas físicas y cuánto trabajo humano aparecen.',
+  nota:'',
+  observa:'Anotá al menos tres elementos materiales o tareas humanas que veas en el video (equipos, materiales, personas trabajando).',
+  pista:'',
+  quiz:{q:'¿Qué infraestructura documenta este video?', opts:['La construcción de centros de datos','El lanzamiento de satélites','El tendido de los cables submarinos','La fabricación de celulares'], ok:2,
+   why:'El video documenta y muestra la infraestructura que implica el tendido de los cables submarinos.'},
+  piensa:'Para que un mensaje cruce el océano hace falta todo lo que viste. ¿Pensás en eso cuando lo enviás? ¿Qué cambiaría si lo tuviéramos presente?',
+  dato:'Tender un cable submarino exige equipos, materiales y trabajo humano: cada mensaje que cruza el océano depende de eso.'},
+ {id:5, code:'Cielo con satélites', tipo:'Satélites', min:10, recurso:'Starlink: internet satelital (Starwalk)', url:'https://starwalk.space/es/news/spacex-starlink-satellites-night-sky-visibility-guide', pieza:'la reorganizan',
+  briefing:'Internet también llega desde el cielo. Starlink es el servicio de internet satelital de SpaceX, la empresa de Elon Musk, y despliega miles de satélites. Tu misión: ponerle números a esa infraestructura.',
+  nota:'Los números cambian todos los meses: la cifra de la pregunta es de diciembre de 2026, según la ficha de quien coordina.',
+  observa:'Abrí el sitio y anotá un dato que te sorprenda sobre la cantidad de satélites o de lanzamientos. ¿Qué te llamó la atención?',
+  pista:'',
+  quiz:{q:'Según la ficha de quien coordina (datos a diciembre de 2026), desde mayo de 2019 SpaceX realizó aproximadamente ¿cuántos lanzamientos dedicados a Starlink?', opts:['Unos 43','Unos 430','Unos 4.300','Unos 43.000'], ok:1,
+   why:'Unos 430 lanzamientos, que desplegaron alrededor de 13.120 satélites (datos a diciembre de 2026). Verificá las cifras actuales en el sitio.'},
+  piensa:'La infraestructura de Internet es hoy objeto de disputas entre Estados y grandes corporaciones, y no un bien común. ¿Quién es el dueño de esta parte de la red y qué implica que sea una empresa privada?',
+  dato:'Una sola empresa realizó unos 430 lanzamientos para desplegar más de 13.000 satélites: la conexión también es infraestructura y tiene dueño.'},
+ {id:6, code:'Las manos de la IA', tipo:'Video', min:12, recurso:'Milagros Miceli: el trabajo humano que sostiene a la inteligencia artificial', url:'https://youtu.be/YhwlK1o11aY', pieza:'y, muchas veces,',
+  briefing:'Milagros Miceli, socióloga e informática argentina, muestra el trabajo humano que sostiene a la IA. Tu misión: ponerle cara a ese trabajo invisible.',
+  nota:'El video menciona contenidos violentos que deben procesar algunos trabajadores. No se muestran en esta ficha.',
+  observa:'Anotá qué tareas hacen las personas que sostienen la IA y una condición de trabajo que mencione Miceli.',
+  pista:'',
+  quiz:{q:'Según Miceli, ¿qué hacen millones de personas en el mundo para que la IA funcione?', opts:['Solo programan los modelos','Fabrican los satélites','Etiquetan datos y moderan contenidos','Tienden los cables submarinos'], ok:2,
+   why:'Etiquetan datos, moderan contenidos y a veces "suplantan" a sistemas automáticos, muchas veces con bajos salarios y sin que los usuarios lo sepan, sobre todo en el Sur Global.'},
+  piensa:'Pensá en una app o un servicio que usás todos los días: ¿qué trabajo humano puede haber detrás? ¿Quién lo hace y en qué condiciones?',
+  dato:'Detrás de la IA hay millones de personas que etiquetan datos y moderan contenidos, muchas veces en condiciones precarias y en el Sur Global.'},
+ {id:7, code:'Letra chica ambiental', tipo:'Artículo', min:12, recurso:'La materialidad de la inteligencia artificial y su costo ambiental (Educ.ar)', url:'https://www.educ.ar/recursos/159115/la-materialidad-de-la-inteligencia-artificial-y-su-costo-amb', pieza:'la vuelven',
+  briefing:'El artículo explica por qué la IA generativa y la nube dependen de una gigantesca infraestructura física. Tu misión: rescatar los datos ambientales más fuertes.',
+  nota:'',
+  observa:'Leé el artículo y anotá dos datos o ideas que muestren el costo ambiental. Marcá uno que usarías con estudiantes.',
+  pista:'',
+  quiz:{q:'Según el artículo, ¿para qué se consumen millones de litros de agua dulce en los centros de datos?', opts:['Para fabricar las pantallas','Para generar electricidad','Para lavar los cables','Para refrigerar los servidores'], ok:3,
+   why:'Para refrigerar los servidores. A eso se suman el enorme consumo de electricidad y las emisiones de dióxido de carbono.'},
+  piensa:'Reformulá el dato que marcaste para estudiantes: ¿qué pregunta les harías para que lo descubran por sí mismos?',
+  dato:'Entrenar y usar IA demanda mucha electricidad, emite dióxido de carbono y consume agua dulce para refrigerar servidores: lo digital pesa.'},
+ {id:8, code:'Mapa de actores', tipo:'Infografía', min:10, recurso:'Cartografía de la inteligencia artificial', url:'https://www.educ.ar/uploads/resources/images/taller-estampa_20240909201654.png', pieza:'invisible.',
+  briefing:'Esta infografía dibuja la IA como un mapa. Tu misión: identificar quién y qué aparece, y qué te hubiera gustado ver y no está.',
+  nota:'Es una imagen grande: en el celular, ampliala con los dedos.',
+  observa:'Anotá tres actores o elementos que aparecen en la infografía y uno que no esperabas encontrar.',
+  pista:'',
+  quiz:{q:'¿Qué permite ver una "cartografía" de la IA, a diferencia de pensarla como una simple herramienta?', opts:['Que la IA es un programa que funciona solo','Que la IA es un sistema con materiales, energía, trabajo y actores en relación','Que la IA es neutral','Que la IA vive en la nube sin impacto'], ok:1,
+   why:'Mapear la IA muestra el entramado material, energético y humano que la sostiene, justo lo que la idea de "nube" oculta.'},
+  piensa:'Si dibujaras el mapa de tu escuela con la IA adentro, ¿qué actores, recursos y trabajos tendrías que incluir? (Esto prepara el mapeo local del próximo encuentro).',
+  dato:'Una cartografía de la IA muestra materiales, energía, trabajo y actores en relación: lo que la "nube" esconde.'}
+];
+
+/* ---------- estado ---------- */
+var KEY='rastros-nube-v1';
+var S={done:{},draft:{},quiz:{}};
+try{var raw=localStorage.getItem(KEY); if(raw){var p=JSON.parse(raw); if(p&&p.done) S=p;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function doneCount(){return Object.keys(S.done).length}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function draft(id){return S.draft[id]||(S.draft[id]={obs:'',pens:''})}
+
+/* ---------- vistas ---------- */
+function route(){var r=(location.hash||'#').slice(1);var m=/^mision-([1-8])$/.exec(r);
+  if(m)return {name:'m',id:+m[1]}; if(r==='sala')return {name:'sala'}; if(r==='guia')return {name:'guia'}; return {name:'home'}}
+
+function head(rt){
+  var nodes=MISSIONS.map(function(m){var cls=S.done[m.id]?'done':(rt.name==='m'&&rt.id===m.id?'now':'');
+    return '<a class="node '+cls+'" href="#mision-'+m.id+'" aria-label="Misión '+m.id+': '+esc(m.code)+(S.done[m.id]?' (completada)':'')+'"><i>'+m.id+'</i></a>'}).join('');
+  var cur=function(n){return rt.name===n?' aria-current="page"':''};
+  return '<header class="head"><span class="mono">Taller · Segundo encuentro</span><h1>Rastros de la nube</h1>'+
+   '<p class="lead">Ocho misiones para seguir el camino físico de un mensaje, desde tu celular hasta el fondo del mar.</p>'+
+   '<nav class="nav" aria-label="Secciones"><a href="#"'+cur('home')+'>Misiones</a><a href="#sala"'+cur('sala')+'>Sala de comando</a><a href="#guia"'+cur('guia')+'>Guía para quien coordina</a></nav>'+
+   '<div class="track" aria-label="Avance del cable">'+nodes+'</div><div class="count">'+doneCount()+' de 8 misiones completadas en este dispositivo</div></header>';
+}
+
+function viewHome(){
+  var cards=MISSIONS.map(function(m){
+    return '<a class="m" href="#mision-'+m.id+'"><div class="top"><span class="mono">Misión '+m.id+' · '+esc(m.tipo)+'</span><span class="pill'+(S.done[m.id]?' done':'')+'">'+(S.done[m.id]?'Completada':'~'+m.min+' min')+'</span></div>'+
+      '<span class="name">'+esc(m.code)+'</span><span class="res">'+esc(m.recurso)+'</span></a>'}).join('');
+  return '<section class="card"><h2>Cómo se juega</h2><div class="howto">'+
+    '<div><b>1. Elegí una misión</b><span>La que te asigne quien coordina, o cualquiera si jugás sola o solo.</span></div>'+
+    '<div><b>2. Abrí, observá y respondé</b><span>Cada misión tiene un recurso, una observación, una pregunta para verificar y una reflexión.</span></div>'+
+    '<div><b>3. Ganá la pieza</b><span>Cada misión guarda un trozo de la idea central. Compartí tu dato clave con el resto.</span></div></div></section>'+
+    '<section><h2 style="margin-bottom:12px">Las ocho misiones</h2><div class="grid">'+cards+'</div></section>'+
+    '<p class="gate">Tu avance y tus respuestas se guardan solo en este dispositivo. No se envían a ningún lado.</p>';
+}
+
+function quizHtml(m){
+  var st=S.quiz[m.id]||{tried:[],ok:false}; var q=m.quiz;
+  var opts=q.opts.map(function(o,i){
+    var cls='opt'; if(st.ok&&i===q.ok)cls+=' ok'; else if(st.tried.indexOf(i)>-1)cls+=' bad';
+    return '<label class="'+cls+'"><input type="radio" name="q'+m.id+'" value="'+i+'"'+(st.ok?' disabled':'')+(st.ok&&i===q.ok?' checked':'')+'><span>'+esc(o)+'</span></label>'}).join('');
+  var fb=''; if(st.ok)fb='<div class="fb ok" role="status"><b>Correcto.</b> '+esc(q.why)+'</div>';
+  else if(st.tried.length)fb='<div class="fb bad" role="status">Todavía no. Volvé al recurso, leé la descripción de la misión y probá otra opción.</div>';
+  return '<fieldset class="opts"><legend style="margin-bottom:8px;font-weight:600">'+esc(q.q)+'</legend>'+opts+'</fieldset><div aria-live="polite">'+fb+'</div>';
+}
+
+function reportText(m){var d=draft(m.id);
+  return 'MISIÓN '+m.id+' · '+m.code+' ('+m.recurso+')\nObservamos: '+d.obs.trim()+'\nVerificamos: '+m.dato+'\nNos preguntamos: '+d.pens.trim()+'\nPieza ganada: «'+m.pieza+'»'}
+
+function viewMission(id){
+  var m=MISSIONS[id-1],d=draft(id),done=!!S.done[id],st=S.quiz[id]||{ok:false};
+  var prev=id>1?'<a class="btn alt" href="#mision-'+(id-1)+'">← Misión '+(id-1)+'</a>':'';
+  var next=id<8?'<a class="btn alt" href="#mision-'+(id+1)+'">Misión '+(id+1)+' →</a>':'<a class="btn alt" href="#sala">Ir a la sala de comando →</a>';
+  var reward='';
+  if(done)reward='<section class="reward" id="reward"><span class="mono" style="color:var(--signal)">Misión completada</span><div><span class="mono" style="color:var(--signal)">Pieza ganada</span><div class="piece">«'+esc(m.pieza)+'»</div></div>'+
+    '<div><b>Dato clave para compartir con todos</b><p>'+esc(m.dato)+'</p></div>'+
+    '<div><b>Reporte de misión</b><textarea class="report" id="report" readonly>'+'</textarea></div>'+
+    '<div class="row"><button class="btn" data-act="copy">Copiar reporte</button><span class="status" id="copystatus" aria-live="polite"></span></div>'+
+    '<p class="gate">Podés pegar el reporte en el tablero compartido o en el grupo de WhatsApp del curso.</p></section>';
+  return '<a class="back" href="#">← Todas las misiones</a>'+
+   '<section class="card"><span class="mono">Misión '+m.id+' de 8 · '+esc(m.tipo)+' · ~'+m.min+' min</span><h2>'+esc(m.code)+'</h2><p>'+esc(m.briefing)+'</p>'+
+   '<div class="row"><a class="btn" href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer">Abrir: '+esc(m.recurso.length>34?m.recurso.slice(0,32)+'…':m.recurso)+'</a></div>'+
+   '<p class="gate">Se abre en otra pestaña. Cuando termines de mirar, volvé acá para responder.'+(m.nota?' '+esc(m.nota):'')+'</p></section>'+
+   '<section class="card step"><span class="n">1 · Observá</span><p>'+esc(m.observa)+'</p>'+
+   (m.pista?'<details class="hint"><summary>Pista</summary><p>'+esc(m.pista)+'</p></details>':'')+
+   '<textarea id="f-obs" data-field="obs" aria-label="Tu observación" placeholder="Escribí lo que observaron…">'+esc(d.obs)+'</textarea></section>'+
+   '<section class="card step"><span class="n">2 · Verificá</span><div id="quiz">'+quizHtml(m)+'</div></section>'+
+   '<section class="card step"><span class="n">3 · Pensá</span><p>'+esc(m.piensa)+'</p>'+
+   '<textarea id="f-pens" data-field="pens" aria-label="Tu reflexión" placeholder="Escribí lo que conversaron…">'+esc(d.pens)+'</textarea></section>'+
+   (done?'':'<section class="card"><div class="row"><button class="btn" id="finish" data-act="finish" disabled>Completar misión</button></div><p class="gate" id="gate"></p></section>')+
+   reward+
+   '<div class="row" style="justify-content:space-between">'+prev+next+'</div>';
+}
+
+function viewSala(){
+  var order=MISSIONS.map(function(m){return m});
+  var slots=order.map(function(m){var got=!!S.done[m.id];
+    return '<div class="slot'+(got?' got':'')+'"><span class="k">Pieza '+m.id+' · '+esc(m.code)+'</span><span>'+(got?esc(m.pieza):'sin ganar')+'</span></div>'}).join('');
+  var shown=S.reveal?'<section class="card"><span class="mono">'+PHRASE_NOTE+'</span><p class="phrase">Las tecnologías digitales no eliminan la materialidad; la reorganizan y, muchas veces, la vuelven invisible.</p></section>'+
+   '<section class="card"><h3>Para cerrar la actividad</h3><ol class="plain">'+
+   '<li>Volvé al mapa de ¿por dónde viaja un mensaje de WhatsApp? ¿Qué le agregarían ahora?</li>'+
+   '<li>De todo lo visto, ¿qué idea les resulta más difícil de ver en la vida cotidiana?</li>'+
+   '<li>¿Cómo la enseñarían? Escriban una pregunta para abrir este tema con sus estudiantes.</li></ol></section>':'';
+  return '<section class="card"><h2>Sala de comando</h2><p class="lead">Cada misión guarda una pieza de la idea central. Si juegan en grupos, cada grupo trae la suya: ordénenlas entre todos y armen la frase.</p>'+
+   '<div class="count">Piezas de este dispositivo: '+doneCount()+' de 8</div><div class="slots">'+slots+'</div>'+
+   '<div class="row"><button class="btn" data-act="reveal">'+(S.reveal?'Ocultar la frase':'Mostrar la frase completa')+'</button></div>'+
+   '<p class="gate">Mostrala cuando todos los grupos hayan puesto su pieza.</p></section>'+shown+
+   '<section class="card"><h3>Empezar de nuevo en este dispositivo</h3><p class="gate">Borra las respuestas y las piezas guardadas aquí.</p>'+
+   '<div class="row"><button class="btn alt" data-act="reset">Borrar avance</button></div></section>';
+}
+
+function allSheets(){
+  return MISSIONS.map(function(m){return 'MISIÓN '+m.id+' · '+m.code.toUpperCase()+' ('+m.tipo+', ~'+m.min+' min)\nRecurso: '+m.recurso+'\nEnlace: '+m.url+'\n'+m.briefing+(m.nota?'\nNota: '+m.nota:'')+
+   '\n1. Observá: '+m.observa+'\n2. Verificá: '+m.quiz.q+'\n   '+m.quiz.opts.map(function(o,i){return String.fromCharCode(97+i)+') '+o}).join('\n   ')+'\n3. Pensá: '+m.piensa+'\nPieza: «'+m.pieza+'»'}).join('\n\n----------\n\n');
+}
+
+function viewGuia(){
+  var claves=MISSIONS.map(function(m){return '<tr><td>'+m.id+'</td><td>'+esc(m.code)+'</td><td>'+esc(String.fromCharCode(97+m.quiz.ok)+') '+m.quiz.opts[m.quiz.ok])+'</td><td>'+esc(m.dato)+'</td></tr>'}).join('');
+  return '<section class="card"><h2>Guía para quien coordina</h2><p class="lead">Esta página reemplaza la exposición del recorrido visual de recursos: en lugar de mostrarlos todos, cada grupo explora uno con una consigna breve y lo comparte.</p></section>'+
+   '<section class="card"><h3>Cómo organizarlo</h3><ul class="plain">'+
+   '<li><b>8 grupos:</b> una misión por grupo.</li><li><b>4 grupos:</b> misiones 1 y 2, 3 y 4, 5 y 6, 7 y 8.</li><li><b>2 grupos:</b> misiones 1 a 4 y 5 a 8.</li>'+
+   '<li><b>Un solo grupo, o trabajo individual:</b> todas, en orden. Llevan unos 80 minutos.</li>'+
+   '<li>Cada misión lleva entre 8 y 12 minutos. En la puesta en común, cada grupo cuenta en dos minutos su dato clave y la pregunta que se hizo.</li>'+
+   '<li>Con la pieza de cada grupo se arma la frase en la sala de comando y se pasa a revisitar los mapas iniciales.</li></ul></section>'+
+   '<section class="card"><h3>Antes del encuentro</h3><ul class="plain">'+
+   '<li>Abrí los ocho enlaces y verificá que carguen en un celular. La animación 1 está en X y puede pedir inicio de sesión.</li>'+
+   '<li>Las cifras de Starlink (misión 5) son de diciembre de 2026: actualizalas en la pregunta si cambian antes de febrero de 2027.</li>'+
+   '<li>Compartí el enlace de esta página con un código QR (podés generarlo con el enlace del artefacto).</li>'+
+   '<li>Plan B sin conectividad: copiá las fichas en texto, pegalas en un documento e imprimilas.</li></ul>'+
+   '<div class="row"><button class="btn alt" data-act="copyall">Copiar las fichas en texto</button><span class="status" id="copystatus" aria-live="polite"></span></div>'+
+   '<textarea id="allsheets" class="report" readonly hidden></textarea></section>'+
+   '<section class="card"><h3>Claves y datos clave</h3><div class="scroll"><table><thead><tr><th>#</th><th>Misión</th><th>Respuesta correcta</th><th>Dato clave</th></tr></thead><tbody>'+claves+'</tbody></table></div></section>'+
+   '<section class="card"><h3>Qué escuchar en la puesta en común</h3><ul class="plain">'+
+   '<li>Que aparezca lo físico: cables, satélites, centros de datos, materiales, energía y agua.</li>'+
+   '<li>Que aparezca lo humano: quién tiende, quién etiqueta, quién decide y quién queda fuera.</li>'+
+   '<li>Que el grupo distinga lo que vio de lo que supone. Si la misión 5 abre el debate sobre quién es dueño de la infraestructura, conviene sostenerlo.</li>'+
+   '<li>Una paradoja para el cierre: usamos herramientas digitales para estudiar su impacto ambiental.</li></ul></section>';
+}
+
+/* ---------- render ---------- */
+var app=document.getElementById('app');
+function render(keepScroll){
+  var rt=route(),y=window.scrollY,body='';
+  if(rt.name==='m')body=viewMission(rt.id); else if(rt.name==='sala')body=viewSala(); else if(rt.name==='guia')body=viewGuia(); else body=viewHome();
+  app.innerHTML=head(rt)+body;
+  var rep=document.getElementById('report'); if(rep&&rt.name==='m')rep.value=reportText(MISSIONS[rt.id-1]);
+  if(rt.name==='m')updateGate();
+  window.scrollTo(0,keepScroll?y:0);
+}
+function updateGate(){
+  var rt=route(); if(rt.name!=='m')return; var id=rt.id,d=draft(id),st=S.quiz[id]||{ok:false};
+  var btn=document.getElementById('finish'),gate=document.getElementById('gate'); if(!btn)return;
+  var falta=[]; if(d.obs.trim().length<6)falta.push('la observación'); if(!st.ok)falta.push('la respuesta correcta'); if(d.pens.trim().length<6)falta.push('la reflexión');
+  btn.disabled=falta.length>0; gate.textContent=falta.length?'Para completar la misión falta: '+falta.join(', ')+'.':'Listo para completar.';
+}
+function copyText(text,statusId,fallbackId){
+  var st=document.getElementById(statusId);
+  function fallback(){var ta=document.getElementById(fallbackId);
+    if(ta){ta.hidden=false;ta.value=text;ta.focus();ta.select();}
+    if(st){st.style.color='var(--muted)';st.textContent='Seleccioná el texto y copialo.'}}
+  try{navigator.clipboard.writeText(text).then(function(){if(st){st.style.color='var(--ok)';st.textContent='Copiado.'}},fallback)}catch(e){fallback()}
+}
+
+app.addEventListener('input',function(e){var f=e.target.getAttribute&&e.target.getAttribute('data-field'); if(!f)return;
+  var rt=route(); draft(rt.id)[f]=e.target.value; save(); updateGate();});
+app.addEventListener('change',function(e){var t=e.target; if(!t.name||t.name.charAt(0)!=='q')return;
+  var rt=route(),m=MISSIONS[rt.id-1],i=+t.value,st=S.quiz[rt.id]||(S.quiz[rt.id]={tried:[],ok:false});
+  if(i===m.quiz.ok)st.ok=true; else if(st.tried.indexOf(i)<0)st.tried.push(i);
+  save(); document.getElementById('quiz').innerHTML=quizHtml(m); updateGate();});
+app.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act]'); if(!b)return; var a=b.getAttribute('data-act'),rt=route();
+  if(a==='finish'){S.done[rt.id]=true;save();render(false);var r=document.getElementById('reward');if(r)r.scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(a==='copy'){copyText(reportText(MISSIONS[rt.id-1]),'copystatus','report');}
+  else if(a==='copyall'){copyText(allSheets(),'copystatus','allsheets');}
+  else if(a==='reveal'){S.reveal=!S.reveal;save();render(true);}
+  else if(a==='reset'){if(b.getAttribute('data-sure')){S={done:{},draft:{},quiz:{}};save();render(false);}else{b.setAttribute('data-sure','1');b.textContent='Tocá de nuevo para confirmar';}}});
+window.addEventListener('hashchange',function(){render(false)});
+render(false);
+</script>
+
+</body></html>
